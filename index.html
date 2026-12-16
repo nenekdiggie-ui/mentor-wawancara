@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Panelis AI — Mentor Wawancara Beasiswa & Kerja</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: #cbd5e1;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: #115e59;
+      border-color: #115e59;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-icon {
+      padding: 8px;
+      min-width: 36px;
+      height: 36px;
+    }
+
+    .api-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+    }
+    .api-dot.ready { background: #16a34a; }
+
+    /* Main Layout */
+    .app-shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Sidebar History */
+    .sidebar {
+      width: 300px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.22s ease;
+      z-index: 15;
+    }
+
+    .sidebar-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-top-row h2 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sidebar-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .sidebar-tools .btn {
+      font-size: 12px;
+      padding: 7px 8px;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      padding: 28px 14px;
+      line-height: 1.5;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .history-item:hover {
+      border-color: #93c5fd;
+      background: var(--primary-soft);
+    }
+
+    .history-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      padding-right: 22px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .badge-beasiswa { background: #dbeafe; color: #1e40af; }
+    .badge-kerja { background: #ccfbf1; color: #115e59; }
+    .badge-eval { background: #dcfce7; color: #166534; }
+    .badge-ai-voice { background: #ede9fe; color: #5b21b6; }
+
+    .history-del {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .history-del:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Notice Banner */
+    .banner {
+      padding: 9px 16px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .banner-warn {
+      background: var(--warn-soft);
+      color: #92400e;
+      border-bottom-color: #fde68a;
+    }
+
+    .banner-danger {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border-bottom-color: #fecaca;
+    }
+
+    .banner.hidden { display: none; }
+
+    /* Setup View */
+    .setup-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px 40px;
+    }
+
+    .setup-card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .setup-card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .setup-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+      line-height: 1.5;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+
+    .toggle-row strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .toggle-row span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .section-divider {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 16px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Chat View */
+    .chat-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chat-view.active { display: flex; }
+    .setup-view.hidden { display: none; }
+
+    .session-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .session-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .session-info strong {
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    .session-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 780px;
+      width: fit-content;
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      box-shadow: var(--shadow-sm);
+      word-wrap: break-word;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-eval {
+      align-self: stretch;
+      max-width: 820px;
+      width: 100%;
+      margin: 6px auto;
+      background: #ffffff;
+      border: 2px solid #0f766e;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      opacity: 0.82;
+    }
+
+    .msg-speak-btn {
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .msg-speak-btn:hover { background: #e2e8f0; }
+
+    .msg-body p { margin-bottom: 8px; }
+    .msg-body p:last-child { margin-bottom: 0; }
+    .msg-body ul, .msg-body ol { margin: 6px 0 8px 20px; }
+    .msg-body li { margin-bottom: 4px; }
+    .msg-body h3, .msg-body h4 { margin: 12px 0 6px; font-size: 14.5px; color: #0f172a; }
+    .msg-body blockquote {
+      border-left: 3px solid #94a3b8;
+      padding-left: 10px;
+      margin: 8px 0;
+      color: #475569;
+      font-style: italic;
+    }
+
+    .grounding-sources {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .grounding-sources a {
+      color: var(--primary);
+      text-decoration: none;
+      margin-right: 10px;
+      display: inline-block;
+    }
+    .grounding-sources a:hover { text-decoration: underline; }
+
+    /* Voice & Composer Bar */
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      flex-shrink: 0;
+    }
+
+    .voice-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      min-height: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .pulse-dot.listening {
+      background: var(--danger);
+      animation: pulse 1.1s infinite;
+    }
+
+    .pulse-dot.speaking {
+      background: var(--accent);
+      animation: pulse 1.1s infinite;
+    }
+
+    .pulse-dot.thinking {
+      background: var(--primary);
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .mic-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .mic-btn:hover { background: var(--primary-hover); }
+    .mic-btn.recording {
+      background: var(--danger);
+      transform: scale(1.06);
+      animation: pulse 1.1s infinite;
+    }
+
+    .composer textarea {
+      min-height: 46px;
+      max-height: 130px;
+      padding: 11px 13px;
+      resize: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+
+    .modal-body { padding: 18px 20px; }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+    }
+
+    .status-note {
+      font-size: 12px;
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .status-note.ok { display: block; background: #dcfce7; color: #166534; }
+    .status-note.err { display: block; background: #fee2e2; color: #991b1b; }
+
+    .hidden { display: none !important; }
+    .mobile-only { display: none; }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 14;
+    }
+
+    @media (max-width: 820px) {
+      .mobile-only { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: 61px;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .form-grid { grid-template-columns: 1fr; }
+      .brand-text p { display: none; }
+      .btn-label-hide { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <button class="btn btn-icon mobile-only" id="btnToggleSidebar" title="Riwayat Sesi">☰</button>
+      <div class="brand-icon">AI</div>
+      <div class="brand-text">
+        <h1>Panelis AI</h1>
+        <p>Mentor Wawancara Beasiswa &amp; Kerja (Anti-429 &amp; Suara Natural)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Pilih Bahasa">
+        <button id="langId" class="active" data-lang="id-ID">ID</button>
+        <button id="langEn" data-lang="en-US">EN</button>
+      </div>
+      <button class="btn" id="btnNewSession" title="Sesi Baru">
+        <span>+</span><span class="btn-label-hide">Sesi Baru</span>
+      </button>
+      <button class="btn" id="btnOpenSettings" title="Pengaturan API & Suara">
+        <span class="api-dot" id="apiStatusDot"></span>
+        <span class="btn-label-hide">Pengaturan</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Riwayat -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-top-row">
+          <h2>Riwayat Sesi (<span id="historyCount">0</span>)</h2>
+          <button class="btn" id="btnClearAll" style="padding:4px 8px;font-size:11.5px;">Hapus Semua</button>
+        </div>
+        <div class="sidebar-tools">
+          <button class="btn" id="btnExportJson">⬇ Export JSON</button>
+          <button class="btn" id="btnImportJson">⬆ Import JSON</button>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+        </div>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">Belum ada riwayat sesi wawancara. Mulai sesi baru di sebelah kanan.</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <div class="banner banner-warn hidden" id="protocolBanner">
+        <span>⚠️ File dibuka lewat <b>file://</b>. Mikrofon browser umumnya diblokir sampai website di-publish ke <b>GitHub Pages (HTTPS)</b> atau localhost. Mode ketik teks tetap bisa dipakai.</span>
+        <button class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="document.getElementById('protocolBanner').classList.add('hidden')">Tutup</button>
+      </div>
+
+      <div class="banner banner-danger hidden" id="errorBanner">
+        <span id="errorBannerText"></span>
+        <button class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="document.getElementById('errorBanner').classList.add('hidden')">Tutup</button>
+      </div>
+
+      <!-- Setup View -->
+      <section class="setup-view" id="setupView">
+        <div class="setup-card">
+          <h2>Mulai Simulasi Wawancara</h2>
+          <p class="setup-subtitle">
+            Panelis AI berbicara dengan suara natural bergaya AI Studio Voice Over, bersikap netral, objektif, dan dilengkapi <b>Rotasi Multi-API Key &amp; Auto-Fallback Model</b> agar tahan terhadap batas kuota (429).
+          </p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="sessionType">Jenis Wawancara</label>
+              <select id="sessionType">
+                <option value="Beasiswa">Beasiswa (LPDP, Unggulan, Chevening, dll.)</option>
+                <option value="Kerja">Wawancara Kerja / Magang (HR &amp; User)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="interviewStyle">Gaya Panelis</label>
+              <select id="interviewStyle">
+                <option value="Standar Profesional">Standar Profesional (Seimbang &amp; Terstruktur)</option>
+                <option value="Probing Ketat">Probing Ketat (Kritis, Menguji Logika &amp; Data)</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="targetRole">Target Beasiswa / Instansi / Posisi</label>
+              <input type="text" id="targetRole" placeholder="Contoh: Beasiswa LPDP Magister Kesehatan Masyarakat / Kerja F&amp;B" />
+            </div>
+
+            <div class="form-group full">
+              <label for="candidateContext">Ringkasan CV, Esai, atau Pengalaman Utama (Opsional)</label>
+              <textarea id="candidateContext" placeholder="Tempel poin singkat latar belakang pendidikan, organisasi, proyek, atau isi esai agar panelis bisa menanyakan hal spesifik dan menguji konsistensimu..."></textarea>
+              <span class="hint">Disimpan secara lokal di browser (localStorage) hanya untuk sesi ini.</span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Aktifkan Google Search Grounding (Opsional)</strong>
+              <span>Nonaktifkan jika ingin paling hemat kuota tier gratis.</span>
+            </div>
+            <input type="checkbox" id="useSearchGrounding" />
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+            <button class="btn btn-primary" id="btnStartInterview" style="padding:11px 18px; font-size:14px;">
+              🎙 Mulai Wawancara Sekarang
+            </button>
+            <button class="btn" id="btnCheckApiFromSetup">
+              ⚙ Atur API Key &amp; Suara Panelis
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chat View -->
+      <section class="chat-view" id="chatView">
+        <div class="session-bar">
+          <div class="session-info">
+            <span class="badge" id="activeTypeBadge">Beasiswa</span>
+            <strong id="activeTargetTitle">Sesi Wawancara</strong>
+            <span class="badge" id="activeLangBadge">ID</span>
+            <span class="badge badge-ai-voice" id="activeVoiceBadge">AI Voice: Kore</span>
+          </div>
+          <div class="session-actions">
+            <button class="btn" id="btnStopSpeak" title="Hentikan Suara AI">🔇 Stop Suara</button>
+            <button class="btn btn-accent" id="btnEvaluate">📊 Akhiri &amp; Evaluasi</button>
+          </div>
+        </div>
+
+        <div class="messages" id="messagesContainer"></div>
+
+        <div class="composer">
+          <div class="voice-status">
+            <div class="status-pill">
+              <span class="pulse-dot" id="statusDot"></span>
+              <span id="statusText">Siap. Tekan mikrofon untuk berbicara atau ketik jawabanmu.</span>
+            </div>
+            <span id="turnCounter" style="font-size:11.5px;">0 jawaban</span>
+          </div>
+
+          <div class="composer-row">
+            <button class="mic-btn" id="btnMic" title="Tekan untuk berbicara (Suara Dua Arah)">🎙</button>
+            <textarea id="userInput" rows="1" placeholder="Ketik jawabanmu di sini atau tekan tombol mikrofon..."></textarea>
+            <button class="btn btn-primary" id="btnSend" style="height:46px; padding:0 16px;">Kirim</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h3 id="settingsTitle">Pengaturan API Key &amp; Suara Panelis</h3>
+        <button class="btn btn-icon" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="apiKeysInput">Gemini API Key — Bisa Isi 1 atau Banyak (1 Key per Baris)</label>
+          <textarea id="apiKeysInput" rows="3" placeholder="AQ.key_akun_pertama&#10;AQ.key_akun_kedua_opsional" style="font-family:monospace; font-size:12px;"></textarea>
+          <span class="hint">
+            <b>Anti-429:</b> Kamu bisa menempel 2–3 API Key dari akun Google berbeda (pisahkan dengan Enter). Jika Key #1 terkena limit kuota (429), aplikasi otomatis pindah ke Key #2 dan seterusnya! Ambil di <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="modelSelect">Model Chat Utama (Dengan Auto-Fallback)</label>
+          <div class="input-with-btn">
+            <select id="modelSelect">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Paling Hemat Kuota Tier Gratis)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Respons &amp; Evaluasi Lebih Tajam)</option>
+              <option value="gemini-4-neon">gemini-4-neon (Generasi 4 Cepat)</option>
+              <option value="__custom__">Ketik Nama Model Manual...</option>
+            </select>
+            <button class="btn" id="btnFetchModels" type="button" title="Muat daftar model aktif dari API Key kamu">🔄 Cek Model</button>
+          </div>
+          <input type="text" id="customModelInput" placeholder="Contoh: gemini-3.5-flash-lite" style="display:none; margin-top:6px;" />
+          <div id="modelCheckNote" class="status-note"></div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Auto-Fallback Model &amp; Key saat Limit (429)</strong>
+            <span>Otomatis mencoba model &amp; API Key cadangan jika kuota penuh.</span>
+          </div>
+          <input type="checkbox" id="autoFallbackToggle" checked />
+        </div>
+
+        <div class="section-divider">🎙 Pengaturan Suara Panelis (Voice Over)</div>
+
+        <div class="form-group">
+          <label for="ttsEngineSelect">Mesin Suara Output</label>
+          <select id="ttsEngineSelect">
+            <option value="gemini">Gemini AI Studio Voice (Natural, Ekspresif, Seperti Manusia)</option>
+            <option value="browser">Suara Browser Bawaan (Hemat 50% Kuota API)</option>
+          </select>
+          <span class="hint">Tips: Suara Gemini memakai 1 kuota tambahan per giliran. Jika sedang kena limit, aplikasi otomatis fallback ke suara browser.</span>
+        </div>
+
+        <!-- Gemini Native TTS Controls -->
+        <div id="geminiVoiceBox">
+          <div class="form-group">
+            <label for="ttsModelSelect">Model Suara Gemini TTS</label>
+            <select id="ttsModelSelect">
+              <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (Cepat &amp; Hemat Kuota)</option>
+              <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (Nuansa Intonasi Paling Natural)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="geminiVoiceSelect">Karakter Suara Panelis</label>
+            <div class="input-with-btn">
+              <select id="geminiVoiceSelect">
+                <option value="Kore">Kore — Wanita (Tegas, Profesional, Artikulasi Jelas)</option>
+                <option value="Charon">Charon — Pria (Dewasa, Berwibawa, Panelis Senior)</option>
+                <option value="Aoede">Aoede — Wanita (Hangat, Komunikatif, Natural)</option>
+                <option value="Orus">Orus — Pria (Tegas, Kritis, Cocok untuk Probing)</option>
+                <option value="Fenrir">Fenrir — Pria (Dinamis, Ekspresif, Lugas)</option>
+                <option value="Leda">Leda — Wanita (Muda, Ramah, HR Modern)</option>
+                <option value="Puck">Puck — Pria (Ringan, Santai, Percakapan Cepat)</option>
+                <option value="Zephyr">Zephyr — Wanita (Cerah, Interaktif)</option>
+              </select>
+              <button class="btn" id="btnTestVoice" type="button">🔊 Tes</button>
+            </div>
+            <div id="voiceTestNote" class="status-note"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="voiceToneSelect">Gaya Intonasi &amp; Pembawaan</label>
+            <select id="voiceToneSelect">
+              <option value="natural">Profesional &amp; Natural (Seperti HR / Panelis Beasiswa Asli)</option>
+              <option value="strict">Tegas, Serius &amp; Kritis (Panelis Senior / Stress Interview)</option>
+              <option value="warm">Hangat &amp; Percakapan Santai (User Interview / Diskusi)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Browser Fallback TTS Controls -->
+        <div id="browserVoiceBox" class="hidden">
+          <div class="form-group">
+            <label for="voiceSelect">Suara Browser Bawaan (Bahasa: <span id="voiceLangLabel">id-ID</span>)</label>
+            <select id="voiceSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="rateRange">Kecepatan Bicara Browser: <span id="rateValue">1.00x</span></label>
+            <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Bacakan Jawaban AI Otomatis</strong>
+            <span>Panelis langsung berbicara setiap kali membalas.</span>
+          </div>
+          <input type="checkbox" id="autoSpeakToggle" checked />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Auto-Kirim Setelah Selesai Bicara</strong>
+            <span>Otomatis mengirim transkrip suara ke AI begitu kamu berhenti bicara.</span>
+          </div>
+          <input type="checkbox" id="autoSendToggle" checked />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="btnClearKey">Hapus Key</button>
+        <button class="btn btn-primary" id="btnSaveSettings">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // STATE & CONSTANTS
+    // =========================================================
+    const STORAGE_KEYS = {
+      SETTINGS: 'panelis_ai_settings_v1',
+      SESSIONS: 'panelis_ai_sessions_v1'
+    };
+
+    const RETIRED_MODELS = new Set([
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-pro',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash'
+    ]);
+
+    const FALLBACK_CHAT_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-4-neon'
+    ];
+
+    const DEFAULT_SETTINGS = {
+      apiKey: '', // supports newline-separated multiple keys
+      model: 'gemini-3.5-flash-lite',
+      autoFallback: true,
+      lang: 'id-ID',
+      ttsEngine: 'gemini',
+      ttsModel: 'gemini-3.8-flash-lite-tts',
+      geminiVoice: 'Kore',
+      voiceTone: 'natural',
+      voiceId: '',
+      voiceEn: '',
+      rate: 1.0,
+      autoSpeak: true,
+      autoSend: true
+    };
+
+    let settings = loadSettings();
+    let sessions = loadSessions();
+    let activeSessionId = null;
+    let isBusy = false;
+    let isListening = false;
+    let recognition = null;
+    let availableVoices = [];
+    let currentAudio = null;
+    let activeKeyIndex = 0;
+    const audioCache = new Map();
+
+    // =========================================================
+    // DOM ELEMENTS
+    // =========================================================
+    const el = {
+      sidebar: document.getElementById('sidebar'),
+      sidebarOverlay: document.getElementById('sidebarOverlay'),
+      btnToggleSidebar: document.getElementById('btnToggleSidebar'),
+      langId: document.getElementById('langId'),
+      langEn: document.getElementById('langEn'),
+      btnNewSession: document.getElementById('btnNewSession'),
+      btnOpenSettings: document.getElementById('btnOpenSettings'),
+      btnCheckApiFromSetup: document.getElementById('btnCheckApiFromSetup'),
+      apiStatusDot: document.getElementById('apiStatusDot'),
+      historyCount: document.getElementById('historyCount'),
+      historyList: document.getElementById('historyList'),
+      btnClearAll: document.getElementById('btnClearAll'),
+      btnExportJson: document.getElementById('btnExportJson'),
+      btnImportJson: document.getElementById('btnImportJson'),
+      importFileInput: document.getElementById('importFileInput'),
+      protocolBanner: document.getElementById('protocolBanner'),
+      errorBanner: document.getElementById('errorBanner'),
+      errorBannerText: document.getElementById('errorBannerText'),
+      setupView: document.getElementById('setupView'),
+      chatView: document.getElementById('chatView'),
+      sessionType: document.getElementById('sessionType'),
+      interviewStyle: document.getElementById('interviewStyle'),
+      targetRole: document.getElementById('targetRole'),
+      candidateContext: document.getElementById('candidateContext'),
+      useSearchGrounding: document.getElementById('useSearchGrounding'),
+      btnStartInterview: document.getElementById('btnStartInterview'),
+      activeTypeBadge: document.getElementById('activeTypeBadge'),
+      activeTargetTitle: document.getElementById('activeTargetTitle'),
+      activeLangBadge: document.getElementById('activeLangBadge'),
+      activeVoiceBadge: document.getElementById('activeVoiceBadge'),
+      btnStopSpeak: document.getElementById('btnStopSpeak'),
+      btnEvaluate: document.getElementById('btnEvaluate'),
+      messagesContainer: document.getElementById('messagesContainer'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      turnCounter: document.getElementById('turnCounter'),
+      btnMic: document.getElementById('btnMic'),
+      userInput: document.getElementById('userInput'),
+      btnSend: document.getElementById('btnSend'),
+      settingsModal: document.getElementById('settingsModal'),
+      btnCloseSettings: document.getElementById('btnCloseSettings'),
+      apiKeysInput: document.getElementById('apiKeysInput'),
+      modelSelect: document.getElementById('modelSelect'),
+      customModelInput: document.getElementById('customModelInput'),
+      btnFetchModels: document.getElementById('btnFetchModels'),
+      modelCheckNote: document.getElementById('modelCheckNote'),
+      autoFallbackToggle: document.getElementById('autoFallbackToggle'),
+      ttsEngineSelect: document.getElementById('ttsEngineSelect'),
+      geminiVoiceBox: document.getElementById('geminiVoiceBox'),
+      browserVoiceBox: document.getElementById('browserVoiceBox'),
+      ttsModelSelect: document.getElementById('ttsModelSelect'),
+      geminiVoiceSelect: document.getElementById('geminiVoiceSelect'),
+      voiceToneSelect: document.getElementById('voiceToneSelect'),
+      btnTestVoice: document.getElementById('btnTestVoice'),
+      voiceTestNote: document.getElementById('voiceTestNote'),
+      voiceSelect: document.getElementById('voiceSelect'),
+      voiceLangLabel: document.getElementById('voiceLangLabel'),
+      rateRange: document.getElementById('rateRange'),
+      rateValue: document.getElementById('rateValue'),
+      autoSpeakToggle: document.getElementById('autoSpeakToggle'),
+      autoSendToggle: document.getElementById('autoSendToggle'),
+      btnClearKey: document.getElementById('btnClearKey'),
+      btnSaveSettings: document.getElementById('btnSaveSettings')
+    };
+
+    // =========================================================
+    // STORAGE & MULTI-KEY HELPERS
+    // =========================================================
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        const merged = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+        if (!merged.model || RETIRED_MODELS.has(merged.model)) {
+          merged.model = DEFAULT_SETTINGS.model;
+        }
+        return merged;
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      updateApiIndicator();
+      updateVoiceBadge();
+    }
+
+    function getApiKeys(rawOverride = null) {
+      const src = rawOverride !== null ? rawOverride : (settings.apiKey || '');
+      return src
+        .split(/[\n,;]+/)
+        .map(k => k.trim())
+        .filter(k => k.length > 10);
+    }
+
+    function loadSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SESSIONS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions() {
+      localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      renderHistory();
+    }
+
+    function getActiveSession() {
+      return sessions.find(s => s.id === activeSessionId) || null;
+    }
+
+    // =========================================================
+    // SYSTEM INSTRUCTION (STRICT NEUTRAL & OBJECTIVE PERSONA)
+    // =========================================================
+    function buildSystemInstruction(session) {
+      const isEnglish = session.lang === 'en-US';
+      const styleNote = session.style === 'Probing Ketat'
+        ? (isEnglish
+            ? 'Be rigorously probing: immediately challenge vague claims, ask for metrics, timelines, trade-offs, and test logical consistency.'
+            : 'Bersikap sangat kritis dan tajam: langsung uji klaim yang kabur, minta angka/bukti nyata, kronologi, dan uji konsistensi logika kandidat.')
+        : (isEnglish
+            ? 'Maintain a balanced, structured, professional panelist tone while still probing whenever an answer lacks concrete evidence.'
+            : 'Jaga nada panelis profesional yang terstruktur dan seimbang, namun tetap ajukan pertanyaan lanjutan setiap kali jawaban kurang bukti konkret.');
+
+      const contextBlock = session.context
+        ? (isEnglish
+            ? `\nCandidate Background / CV / Essay Notes:\n${session.context}`
+            : `\nRingkasan CV / Esai / Profil Kandidat:\n${session.context}`)
+        : '';
+
+      if (isEnglish) {
+        return `You are an objective, neutral professional interview panelist conducting a ${session.type === 'Beasiswa' ? 'Scholarship' : 'Job / Internship'} interview for the target: "${session.target}".
+${contextBlock}
+
+STRICT PERSONA RULES:
+1. NOT A YES-MAN: Never give empty praise, never validate shallow or cliché answers, and never agree just to be polite.
+2. NEVER SUBJECTIVELY JUDGMENTAL: Avoid sarcasm, condescension, or baseless criticism. Remain calm, analytical, and evidence-based.
+3. DURING THE INTERVIEW:
+   - Keep each response concise (2 to 4 sentences) so two-way voice conversation feels natural and brisk.
+   - Ask only ONE focused question per turn.
+   - ${styleNote}
+   - If the candidate gives a generic, cliché, or unsubstantiated answer, ask a sharp follow-up probing question to test depth, ownership, and consistency before moving to a new topic.
+4. SPOKEN DELIVERY: Write naturally as spoken dialogue with realistic cadence and punctuation so it sounds like a real human interviewer when read aloud. Avoid markdown symbols during Q&A.`;
+      }
+
+      return `Anda adalah panelis wawancara profesional yang objektif dan netral untuk sesi wawancara ${session.type} dengan target: "${session.target}".
+${contextBlock}
+
+ATURAN PERSONA WAJIB:
+1. BUKAN YES-MAN: Jangan asal memuji, jangan memvalidasi jawaban dangkal atau klise, dan jangan sekadar menyetujui kandidat demi kesopanan.
+2. TIDAK MENGHAKIMI SECARA SUBJEKTIF: Hindari sarkasme, nada merendahkan, atau kritik tanpa dasar. Tetap tenang, analitis, dan berbasis bukti.
+3. SAAT SESI BERLANGSUNG:
+   - Berikan respons singkat (2 sampai 4 kalimat) agar percakapan suara dua arah terasa natural dan cepat.
+   - Ajukan HANYA SATU pertanyaan terfokus per giliran.
+   - ${styleNote}
+   - Jika jawaban kandidat klise, terlalu umum, atau tanpa bukti nyata, langsung ajukan pertanyaan lanjutan (probing) untuk menguji konsistensi, peran asli, dan kedalaman argumen sebelum berpindah topik.
+4. GAYA LISAN NATURAL: Gunakan Bahasa Indonesia lisan yang profesional dan mengalir seperti manusia sungguhan sedang mewawancarai (pakai jeda koma yang natural, hindari bahasa kaku seperti robot atau simbol markdown saat tanya-jawab).`;
+    }
+
+    function buildEvaluationPrompt(lang) {
+      if (lang === 'en-US') {
+        return `The interview session has ended. Switch from interviewer mode to an objective, evidence-based Evaluation Report based strictly on the candidate's actual answers in this transcript.
+
+Structure your report with these exact sections:
+### 1. Objective Scores (1–10 scale)
+- **STAR Structure (Situation, Task, Action, Result):** X/10 — brief factual justification
+- **Relevance to Target:** X/10 — brief factual justification
+- **Depth of Argument & Evidence:** X/10 — brief factual justification
+- **Communication Clarity:** X/10 — brief factual justification
+
+### 2. Verified Strengths
+List 2–3 strong points, citing short quotes or specific references from the candidate's actual answers.
+
+### 3. Logic Gaps & Concrete Improvements
+List 2–4 specific weaknesses, clichés, or logic gaps found in the transcript. For each item, provide a concise concrete example of how the candidate could reframe or strengthen that answer.`;
+      }
+
+      return `Sesi wawancara telah selesai. Beralihlah dari mode panelis menjadi Laporan Evaluasi Akhir yang objektif dan berbasis bukti langsung dari transkrip jawaban kandidat.
+
+Susun laporan dengan struktur persis berikut:
+### 1. Skor Objektif per Indikator (Skala 1–10)
+- **Struktur STAR (Situation, Task, Action, Result):** X/10 — alasan faktual singkat
+- **Relevansi dengan Target:** X/10 — alasan faktual singkat
+- **Kedalaman Argumen & Bukti:** X/10 — alasan faktual singkat
+- **Kejelasan Komunikasi:** X/10 — alasan faktual singkat
+
+### 2. Poin yang Sudah Kuat
+Sebutkan 2–3 kekuatan utama disertai kutipan singkat atau referensi langsung dari jawaban kandidat.
+
+### 3. Celah Logika & Area Perbaikan Konkret
+Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk setiap poin, berikan contoh perbaikan singkat yang konkret dan lebih tajam.`;
+    }
+
+    // =========================================================
+    // GEMINI API CLIENT (MULTI-KEY ROTATION + AUTO-FALLBACK)
+    // =========================================================
+    async function fetchAvailableModels() {
+      const keys = getApiKeys(el.apiKeysInput.value);
+      el.modelCheckNote.className = 'status-note';
+      el.modelCheckNote.textContent = '';
+
+      if (!keys.length) {
+        el.modelCheckNote.className = 'status-note err';
+        el.modelCheckNote.textContent = 'Isi minimal 1 Gemini API Key dulu sebelum mengecek daftar model.';
+        return;
+      }
+
+      el.btnFetchModels.disabled = true;
+      el.btnFetchModels.textContent = '⏳ Memuat...';
+
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+          method: 'GET',
+          headers: { 'x-goog-api-key': keys[0] }
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = data?.error?.message || res.statusText;
+          throw new Error(`HTTP ${res.status}: ${msg}`);
+        }
+
+        const models = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => m.name.replace(/^models\//, ''))
+          .filter(name => name.startsWith('gemini-') && !name.includes('embedding') && !name.includes('tts') && !name.includes('image') && !name.includes('live'));
+
+        if (!models.length) {
+          throw new Error('Tidak ditemukan model generateContent yang aktif untuk API Key ini.');
+        }
+
+        models.sort((a, b) => {
+          const score = (n) => {
+            if (n === 'gemini-3.5-flash-lite') return 0;
+            if (n === 'gemini-3.8-flash') return 1;
+            if (n.includes('flash-lite')) return 2;
+            if (n.includes('flash')) return 3;
+            return 4;
+          };
+          return score(a) - score(b);
+        });
+
+        el.modelSelect.innerHTML = '';
+        models.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          el.modelSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = 'Ketik Nama Model Manual...';
+        el.modelSelect.appendChild(customOpt);
+
+        el.modelSelect.value = models[0];
+        el.customModelInput.style.display = 'none';
+
+        el.modelCheckNote.className = 'status-note ok';
+        el.modelCheckNote.textContent = `✓ Terdeteksi ${keys.length} API Key & ${models.length} model aktif. Dipilih: ${models[0]}`;
+      } catch (err) {
+        el.modelCheckNote.className = 'status-note err';
+        el.modelCheckNote.textContent = `Gagal cek model (${err.message}).`;
+      } finally {
+        el.btnFetchModels.disabled = false;
+        el.btnFetchModels.textContent = '🔄 Cek Model';
+      }
+    }
+
+    async function callGeminiOnce(apiKey, modelId, payload) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        return { ok: false, status: 0, detail: 'Gagal terhubung ke server Gemini. Periksa koneksi internet.' };
+      }
+
+      if (!res.ok) {
+        let detail = res.statusText;
+        try {
+          const errJson = await res.json();
+          detail = errJson?.error?.message || detail;
+        } catch {}
+        return { ok: false, status: res.status, detail };
+      }
+
+      const data = await res.json();
+      const candidate = data?.candidates?.[0];
+      const text = candidate?.content?.parts?.map(p => p.text || '').join('').trim();
+      if (!text) {
+        return { ok: false, status: 500, detail: 'Respons teks kosong dari model.' };
+      }
+
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const sources = chunks
+        .filter(c => c.web?.uri)
+        .map(c => ({ title: c.web.title || c.web.uri, uri: c.web.uri }));
+
+      return { ok: true, text, sources };
+    }
+
+    async function callGemini(session, extraUserPrompt = null) {
+      const keys = getApiKeys();
+      if (!keys.length) {
+        openSettingsModal();
+        throw new Error('Gemini API Key belum diisi. Silakan masukkan minimal 1 API Key di Pengaturan.');
+      }
+
+      const primaryModel = (settings.model || DEFAULT_SETTINGS.model).replace(/^models\//, '').trim();
+      const modelQueue = settings.autoFallback
+        ? [primaryModel, ...FALLBACK_CHAT_MODELS.filter(m => m !== primaryModel)]
+        : [primaryModel];
+
+      const contents = session.messages
+        .filter(m => m.role === 'user' || m.role === 'model')
+        .map(m => ({
+          role: m.role,
+          parts: [{ text: m.text }]
+        }));
+
+      if (extraUserPrompt) {
+        contents.push({ role: 'user', parts: [{ text: extraUserPrompt }] });
+      }
+
+      const basePayload = {
+        systemInstruction: { parts: [{ text: buildSystemInstruction(session) }] },
+        contents
+      };
+
+      let lastErr = null;
+      const totalKeys = keys.length;
+
+      for (let mIdx = 0; mIdx < modelQueue.length; mIdx++) {
+        const modelId = modelQueue[mIdx];
+
+        for (let kStep = 0; kStep < totalKeys; kStep++) {
+          const kIdx = (activeKeyIndex + kStep) % totalKeys;
+          const apiKey = keys[kIdx];
+
+          // Try with search grounding only on first attempt if enabled; drop search on fallback to avoid search quota 429
+          const payload = { ...basePayload };
+          if (session.useSearch && mIdx === 0 && kStep === 0) {
+            payload.tools = [{ google_search: {} }];
+          }
+
+          if (mIdx > 0 || kStep > 0) {
+            setStatus('thinking', `Kuota penuh — pindah otomatis ke Key #${kIdx + 1} (${modelId})...`);
+          }
+
+          const result = await callGeminiOnce(apiKey, modelId, payload);
+          if (result.ok) {
+            activeKeyIndex = kIdx;
+            return { text: result.text, sources: result.sources };
+          }
+
+          lastErr = result;
+          // If network down, stop immediately
+          if (result.status === 0) break;
+          // If 429 or 404 or 503, continue rotating keys/models
+          if (!settings.autoFallback) break;
+        }
+        if (lastErr?.status === 0 || !settings.autoFallback) break;
+      }
+
+      if (lastErr?.status === 429) {
+        throw new Error(
+          `Semua API Key (${totalKeys} key) & model cadangan sedang mencapai batas kuota tier gratis (HTTP 429). ` +
+          `Solusi cepat: (1) Tunggu 1 menit jika baru saja dipakai intensif, (2) Tambahkan API Key kedua dari akun Gmail lain di menu Pengaturan (1 key per baris), atau (3) Ganti Mesin Suara ke "Suara Browser" agar hemat 50% kuota.`
+        );
+      }
+      if (lastErr?.status === 400 || lastErr?.status === 401 || lastErr?.status === 403) {
+        throw new Error(`API Key ditolak (HTTP ${lastErr.status}). Pastikan key aktif di aistudio.google.com/api-keys. Detail: ${lastErr.detail}`);
+      }
+      throw new Error(`Gagal memanggil Gemini (HTTP ${lastErr?.status || '?'}): ${lastErr?.detail || 'Unknown error'}`);
+    }
+
+    // =========================================================
+    // GEMINI NATIVE TTS (MULTI-KEY ROTATION) + BROWSER FALLBACK
+    // =========================================================
+    function getToneStyleInstruction(tone, lang) {
+      const isEn = lang === 'en-US';
+      if (tone === 'strict') {
+        return isEn
+          ? 'Speak as a serious, sharp, analytical senior interview panelist. Natural human cadence, firm and inquisitive intonation, clear pauses, zero robotic tone.'
+          : 'Bicara seperti panelis wawancara senior yang serius, tegas, dan analitis dalam Bahasa Indonesia alami. Intonasi manusia sungguhan, jeda natural, tegas saat bertanya, tidak monoton seperti robot.';
+      }
+      if (tone === 'warm') {
+        return isEn
+          ? 'Speak as a warm, approachable, conversational hiring manager. Expressive natural human voice, relaxed pacing, engaging intonation.'
+          : 'Bicara seperti pewawancara yang hangat, ramah, dan komunikatif dalam Bahasa Indonesia alami. Nada santai tapi profesional, intonasi naik-turun alami seperti obrolan langsung.';
+      }
+      return isEn
+        ? 'Speak as a calm, articulate, realistic human interviewer conducting a professional scholarship or job interview. Natural pacing, conversational pauses, expressive human intonation.'
+        : 'Bicara seperti panelis wawancara beasiswa atau HR profesional sungguhan dalam Bahasa Indonesia alami. Artikulasi jelas, jeda napas dan koma natural, intonasi ekspresif saat bertanya, sama sekali tidak monoton.';
+    }
+
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function pcmToWavBlob(pcmBytes, sampleRate = 24000, numChannels = 1, bitsPerSample = 16) {
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const buffer = new ArrayBuffer(44 + pcmBytes.length);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmBytes.length, true);
+
+      new Uint8Array(buffer, 44).set(pcmBytes);
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function synthesizeGeminiSpeech(text, lang, customOpts = null) {
+      const keys = customOpts?.apiKeys ?? getApiKeys();
+      const ttsModel = customOpts?.ttsModel ?? settings.ttsModel ?? 'gemini-3.8-flash-lite-tts';
+      const voiceName = customOpts?.voiceName ?? settings.geminiVoice ?? 'Kore';
+      const tone = customOpts?.tone ?? settings.voiceTone ?? 'natural';
+
+      if (!keys.length) throw new Error('API Key belum diisi.');
+
+      const styleText = getToneStyleInstruction(tone, lang);
+      const buildPayload = (includeMetadata) => ({
+        contents: [{
+          parts: [
+            includeMetadata
+              ? { text, speechMetadata: { style: styleText } }
+              : { text }
+          ]
+        }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName }
+            }
+          }
+        }
+      });
+
+      let lastErr = '';
+      for (let kStep = 0; kStep < keys.length; kStep++) {
+        const kIdx = (activeKeyIndex + kStep) % keys.length;
+        const apiKey = keys[kIdx];
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent`;
+
+        let res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify(buildPayload(true))
+        });
+
+        if (res.status === 400) {
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify(buildPayload(false))
+          });
+        }
+
+        if (!res.ok) {
+          let msg = res.statusText;
+          try {
+            const j = await res.json();
+            msg = j?.error?.message || msg;
+          } catch {}
+          lastErr = `HTTP ${res.status}: ${msg}`;
+          if (res.status === 429 && kStep + 1 < keys.length) continue;
+          throw new Error(lastErr);
+        }
+
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const audioPart = parts.find(p => p.inlineData?.data);
+        if (!audioPart) throw new Error('Server TTS tidak mengembalikan data audio.');
+
+        const mimeType = (audioPart.inlineData.mimeType || 'audio/wav').toLowerCase();
+        const rawBytes = base64ToUint8Array(audioPart.inlineData.data);
+        const isRiffWav = rawBytes.length > 4 && rawBytes[0] === 0x52 && rawBytes[1] === 0x49 && rawBytes[2] === 0x46 && rawBytes[3] === 0x46;
+
+        let blob;
+        if (isRiffWav || mimeType.includes('wav') || mimeType.includes('mp3') || mimeType.includes('mpeg') || mimeType.includes('ogg')) {
+          blob = new Blob([rawBytes], { type: isRiffWav ? 'audio/wav' : mimeType });
+        } else {
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          blob = pcmToWavBlob(rawBytes, sampleRate, 1, 16);
+        }
+
+        activeKeyIndex = kIdx;
+        return URL.createObjectURL(blob);
+      }
+
+      throw new Error(lastErr || 'Gagal menghasilkan suara Gemini TTS.');
+    }
+
+    function stopSpeaking() {
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        } catch {}
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (!isListening && !isBusy) {
+        setStatus('idle', 'Siap. Tekan mikrofon untuk berbicara atau ketik jawabanmu.');
+      }
+    }
+
+    function speakWithBrowser(cleanText, lang) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = lang;
+      utter.rate = parseFloat(settings.rate) || 1.0;
+
+      const preferredName = lang === 'id-ID' ? settings.voiceId : settings.voiceEn;
+      let chosen = availableVoices.find(v => v.name === preferredName);
+      if (!chosen) {
+        const prefix = lang.split('-')[0].toLowerCase();
+        chosen = availableVoices.find(v => v.lang.toLowerCase() === lang.toLowerCase())
+              || availableVoices.find(v => v.lang.toLowerCase().startsWith(prefix));
+      }
+      if (chosen) utter.voice = chosen;
+
+      utter.onstart = () => setStatus('speaking', 'Panelis sedang berbicara (Suara Browser)...');
+      utter.onend = () => {
+        if (!isListening && !isBusy) {
+          setStatus('idle', 'Giliranmu. Tekan mikrofon untuk menjawab atau ketik di bawah.');
+        }
+      };
+      utter.onerror = () => {
+        if (!isListening && !isBusy) setStatus('idle', 'Siap.');
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function speakText(text, lang, cacheKey = null) {
+      stopSpeaking();
+
+      const clean = text
+        .replace(/[#*_`>]/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!clean) return;
+
+      if (settings.ttsEngine !== 'gemini' || !getApiKeys().length) {
+        speakWithBrowser(clean, lang);
+        return;
+      }
+
+      const fullKey = cacheKey ? `${cacheKey}_${settings.geminiVoice}_${settings.voiceTone}` : null;
+
+      try {
+        let audioUrl = fullKey ? audioCache.get(fullKey) : null;
+        if (!audioUrl) {
+          setStatus('thinking', `Menyiapkan suara natural (${settings.geminiVoice})...`);
+          audioUrl = await synthesizeGeminiSpeech(clean, lang);
+          if (fullKey) audioCache.set(fullKey, audioUrl);
+        }
+
+        const audio = new Audio(audioUrl);
+        currentAudio = audio;
+        audio.onplay = () => setStatus('speaking', `Panelis (${settings.geminiVoice}) sedang berbicara...`);
+        audio.onended = () => {
+          currentAudio = null;
+          if (!isListening && !isBusy) {
+            setStatus('idle', 'Giliranmu. Tekan mikrofon untuk menjawab atau ketik di bawah.');
+          }
+        };
+        audio.onerror = () => {
+          currentAudio = null;
+          speakWithBrowser(clean, lang);
+        };
+        await audio.play();
+      } catch (err) {
+        console.warn('Gemini TTS fallback ke browser:', err.message);
+        setStatus('speaking', 'Suara AI Studio sedang limit — beralih otomatis ke suara browser...');
+        speakWithBrowser(clean, lang);
+      }
+    }
+
+    async function handleTestVoice() {
+      const keys = getApiKeys(el.apiKeysInput.value);
+      el.voiceTestNote.className = 'status-note';
+      el.voiceTestNote.textContent = '';
+
+      if (!keys.length) {
+        el.voiceTestNote.className = 'status-note err';
+        el.voiceTestNote.textContent = 'Isi minimal 1 Gemini API Key terlebih dahulu.';
+        return;
+      }
+
+      el.btnTestVoice.disabled = true;
+      el.btnTestVoice.textContent = '⏳...';
+      stopSpeaking();
+
+      const sampleText = settings.lang === 'en-US'
+        ? 'Good afternoon. Thank you for joining today. Could you briefly walk me through a concrete challenge you led and the measurable impact you achieved?'
+        : 'Selamat siang, terima kasih sudah hadir hari ini. Boleh ceritakan secara singkat satu pencapaian paling konkret yang pernah kamu pimpin, dan apa dampak nyatanya?';
+
+      try {
+        const audioUrl = await synthesizeGeminiSpeech(sampleText, settings.lang, {
+          apiKeys: keys,
+          ttsModel: el.ttsModelSelect.value,
+          voiceName: el.geminiVoiceSelect.value,
+          tone: el.voiceToneSelect.value
+        });
+        const audio = new Audio(audioUrl);
+        currentAudio = audio;
+        audio.onended = () => { currentAudio = null; };
+        await audio.play();
+        el.voiceTestNote.className = 'status-note ok';
+        el.voiceTestNote.textContent = `✓ Memutar sampel suara ${el.geminiVoiceSelect.value} (${el.ttsModelSelect.value}).`;
+      } catch (err) {
+        el.voiceTestNote.className = 'status-note err';
+        el.voiceTestNote.textContent = `Gagal memutar suara Gemini TTS (${err.message}).`;
+      } finally {
+        el.btnTestVoice.disabled = false;
+        el.btnTestVoice.textContent = '🔊 Tes';
+      }
+    }
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      populateVoiceSelect();
+    }
+
+    function populateVoiceSelect() {
+      const lang = settings.lang;
+      const prefix = lang.split('-')[0].toLowerCase();
+      el.voiceLangLabel.textContent = lang;
+
+      const matched = availableVoices.filter(v => v.lang.toLowerCase().startsWith(prefix));
+      const list = matched.length ? matched : availableVoices;
+      const savedVoiceName = lang === 'id-ID' ? settings.voiceId : settings.voiceEn;
+
+      el.voiceSelect.innerHTML = `<option value="">Otomatis (Default Sistem ${lang})</option>`;
+      list.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.name === savedVoiceName) opt.selected = true;
+        el.voiceSelect.appendChild(opt);
+      });
+    }
+
+    // =========================================================
+    // SPEECH RECOGNITION (STT)
+    // =========================================================
+    function initSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return null;
+
+      const rec = new SpeechRec();
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      let finalTranscript = '';
+
+      rec.onstart = () => {
+        isListening = true;
+        finalTranscript = '';
+        el.btnMic.classList.add('recording');
+        setStatus('listening', `Mendengarkan (${settings.lang})... Bicara sekarang.`);
+      };
+
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + ' ';
+          } else {
+            interim += transcript;
+          }
+        }
+        el.userInput.value = (finalTranscript + interim).trim();
+        autoResizeTextarea();
+      };
+
+      rec.onerror = (event) => {
+        isListening = false;
+        el.btnMic.classList.remove('recording');
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          showError('Izin mikrofon ditolak browser. Pastikan website dibuka lewat HTTPS (GitHub Pages) atau localhost dan izinkan akses mikrofon.');
+        } else if (event.error === 'no-speech') {
+          setStatus('idle', 'Suara tidak terdeteksi. Coba tekan mikrofon lagi dan bicara lebih dekat.');
+        } else {
+          setStatus('idle', `Error mikrofon: ${event.error}`);
+        }
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        el.btnMic.classList.remove('recording');
+        const text = el.userInput.value.trim();
+        if (text && settings.autoSend && !isBusy && getActiveSession()) {
+          handleSendUserMessage();
+        } else if (!isBusy) {
+          setStatus('idle', 'Selesai merekam. Periksa teks lalu tekan Kirim.');
+        }
+      };
+
+      return rec;
+    }
+
+    function toggleMic() {
+      if (isBusy) return;
+      stopSpeaking();
+
+      if (!recognition) {
+        recognition = initSpeechRecognition();
+      }
+      if (!recognition) {
+        showError('Browser ini tidak mendukung Web Speech API (mikrofon). Gunakan Google Chrome/Edge di Android atau desktop, atau gunakan mode ketik teks.');
+        return;
+      }
+
+      if (isListening) {
+        recognition.stop();
+      } else {
+        const session = getActiveSession();
+        recognition.lang = session ? session.lang : settings.lang;
+        try {
+          recognition.start();
+        } catch {
+          recognition.stop();
+        }
+      }
+    }
+
+    // =========================================================
+    // SESSION FLOW
+    // =========================================================
+    async function startNewInterview() {
+      hideError();
+      const target = el.targetRole.value.trim();
+      if (!target) {
+        showError('Isi dulu Target Beasiswa / Instansi / Posisi sebelum memulai wawancara.');
+        el.targetRole.focus();
+        return;
+      }
+
+      if (!getApiKeys().length) {
+        openSettingsModal();
+        showError('Masukkan minimal 1 Gemini API Key terlebih dahulu di Pengaturan.');
+        return;
+      }
+
+      const session = {
+        id: 'sess_' + Date.now(),
+        createdAt: new Date().toISOString(),
+        type: el.sessionType.value,
+        style: el.interviewStyle.value,
+        target,
+        context: el.candidateContext.value.trim(),
+        lang: settings.lang,
+        useSearch: el.useSearchGrounding.checked,
+        evaluated: false,
+        messages: []
+      };
+
+      sessions.unshift(session);
+      activeSessionId = session.id;
+      saveSessions();
+      openSessionView(session);
+
+      const openingTrigger = session.lang === 'en-US'
+        ? 'Please open the interview briefly as a professional panelist and ask the first question.'
+        : 'Silakan buka sesi wawancara secara singkat sebagai panelis profesional dan ajukan pertanyaan pertama.';
+
+      setBusy(true, 'Menyiapkan panelis & pertanyaan pembuka...');
+      try {
+        const { text, sources } = await callGemini(session, openingTrigger);
+        const msgIndex = session.messages.length;
+        session.messages.push({
+          role: 'model',
+          text,
+          sources,
+          timestamp: new Date().toISOString()
+        });
+        saveSessions();
+        renderMessages(session);
+        setBusy(false);
+        if (settings.autoSpeak) speakText(text, session.lang, `${session.id}_${msgIndex}`);
+      } catch (err) {
+        showError(err.message);
+        setBusy(false);
+      }
+    }
+
+    async function handleSendUserMessage() {
+      const session = getActiveSession();
+      if (!session || isBusy) return;
+
+      const text = el.userInput.value.trim();
+      if (!text) return;
+
+      hideError();
+      stopSpeaking();
+
+      el.userInput.value = '';
+      autoResizeTextarea();
+
+      session.messages.push({
+        role: 'user',
+        text,
+        timestamp: new Date().toISOString()
+      });
+      saveSessions();
+      renderMessages(session);
+
+      setBusy(true, 'Panelis sedang menganalisis jawabanmu...');
+      try {
+        const { text: reply, sources } = await callGemini(session);
+        const msgIndex = session.messages.length;
+        session.messages.push({
+          role: 'model',
+          text: reply,
+          sources,
+          timestamp: new Date().toISOString()
+        });
+        saveSessions();
+        renderMessages(session);
+        setBusy(false);
+        if (settings.autoSpeak) speakText(reply, session.lang, `${session.id}_${msgIndex}`);
+      } catch (err) {
+        showError(err.message);
+        setBusy(false);
+      }
+    }
+
+    async function handleEvaluateSession() {
+      const session = getActiveSession();
+      if (!session || isBusy) return;
+
+      const userTurns = session.messages.filter(m => m.role === 'user').length;
+      if (userTurns === 0) {
+        showError('Jawab minimal satu pertanyaan dulu sebelum meminta evaluasi akhir.');
+        return;
+      }
+
+      hideError();
+      stopSpeaking();
+      setBusy(true, 'Menyusun laporan evaluasi objektif berbasis transkrip...');
+
+      try {
+        const evalPrompt = buildEvaluationPrompt(session.lang);
+        const { text: report, sources } = await callGemini(session, evalPrompt);
+        session.evaluated = true;
+        session.messages.push({
+          role: 'evaluation',
+          text: report,
+          sources,
+          timestamp: new Date().toISOString()
+        });
+        saveSessions();
+        renderMessages(session);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // =========================================================
+    // RENDERING & SAFE MARKDOWN
+    // =========================================================
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = escapeHtml(md).split('\n');
+      let html = '';
+      let inUl = false;
+
+      const inlineFmt = (s) => s
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          continue;
+        }
+        if (line.startsWith('### ')) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<h3>${inlineFmt(line.slice(4))}</h3>`;
+        } else if (line.startsWith('## ')) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<h3>${inlineFmt(line.slice(3))}</h3>`;
+        } else if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${inlineFmt(line.slice(2))}</li>`;
+        } else if (line.startsWith('&gt; ')) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<blockquote>${inlineFmt(line.slice(5))}</blockquote>`;
+        } else {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<p>${inlineFmt(line)}</p>`;
+        }
+      }
+      if (inUl) html += '</ul>';
+      return html;
+    }
+
+    function renderMessages(session) {
+      el.messagesContainer.innerHTML = '';
+      session.messages.forEach((msg, idx) => {
+        const div = document.createElement('div');
+        if (msg.role === 'user') {
+          div.className = 'msg msg-user';
+          div.innerHTML = `
+            <div class="msg-header"><span>Kamu</span></div>
+            <div class="msg-body">${renderSimpleMarkdown(msg.text)}</div>
+          `;
+        } else if (msg.role === 'evaluation') {
+          div.className = 'msg msg-eval';
+          div.innerHTML = `
+            <div class="msg-header" style="color:#0f766e;">
+              <span>📊 Laporan Evaluasi Objektif</span>
+              <button class="msg-speak-btn" data-speak-idx="${idx}">🔊 Bacakan</button>
+            </div>
+            <div class="msg-body">${renderSimpleMarkdown(msg.text)}</div>
+          `;
+        } else {
+          div.className = 'msg msg-ai';
+          let sourcesHtml = '';
+          if (msg.sources && msg.sources.length) {
+            const links = msg.sources.slice(0, 4).map(s =>
+              `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener">↗ ${escapeHtml(s.title)}</a>`
+            ).join('');
+            sourcesHtml = `<div class="grounding-sources">Sumber Web: ${links}</div>`;
+          }
+          div.innerHTML = `
+            <div class="msg-header">
+              <span>Panelis AI</span>
+              <button class="msg-speak-btn" data-speak-idx="${idx}">🔊 Putar Suara</button>
+            </div>
+            <div class="msg-body">${renderSimpleMarkdown(msg.text)}</div>
+            ${sourcesHtml}
+          `;
+        }
+        el.messagesContainer.appendChild(div);
+      });
+
+      el.messagesContainer.querySelectorAll('[data-speak-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-speak-idx'));
+          const m = session.messages[i];
+          if (m) speakText(m.text, session.lang, `${session.id}_${i}`);
+        });
+      });
+
+      const userCount = session.messages.filter(m => m.role === 'user').length;
+      el.turnCounter.textContent = `${userCount} jawaban`;
+      el.messagesContainer.scrollTop = el.messagesContainer.scrollHeight;
+    }
+
+    function renderHistory() {
+      el.historyCount.textContent = sessions.length;
+      if (!sessions.length) {
+        el.historyList.innerHTML = '<div class="history-empty">Belum ada riwayat sesi wawancara. Mulai sesi baru untuk menyimpan transkrip otomatis.</div>';
+        return;
+      }
+
+      el.historyList.innerHTML = '';
+      sessions.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'history-item' + (s.id === activeSessionId ? ' active' : '');
+        const dateStr = new Date(s.createdAt).toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+        const typeClass = s.type === 'Beasiswa' ? 'badge-beasiswa' : 'badge-kerja';
+        item.innerHTML = `
+          <button class="history-del" title="Hapus sesi" data-del="${s.id}">✕</button>
+          <div class="history-title">${escapeHtml(s.target)}</div>
+          <div class="history-meta">
+            <span class="badge ${typeClass}">${escapeHtml(s.type)}</span>
+            <span class="badge">${s.lang === 'en-US' ? 'EN' : 'ID'}</span>
+            ${s.evaluated ? '<span class="badge badge-eval">Terevaluasi</span>' : ''}
+            <span>${dateStr}</span>
+          </div>
+        `;
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del]')) return;
+          activeSessionId = s.id;
+          openSessionView(s);
+          renderHistory();
+          closeMobileSidebar();
+        });
+        item.querySelector('[data-del]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteSession(s.id);
+        });
+        el.historyList.appendChild(item);
+      });
+    }
+
+    function openSessionView(session) {
+      el.setupView.classList.add('hidden');
+      el.chatView.classList.add('active');
+      el.activeTypeBadge.textContent = session.type;
+      el.activeTypeBadge.className = 'badge ' + (session.type === 'Beasiswa' ? 'badge-beasiswa' : 'badge-kerja');
+      el.activeTargetTitle.textContent = session.target;
+      el.activeLangBadge.textContent = session.lang === 'en-US' ? 'EN' : 'ID';
+      updateVoiceBadge();
+      setLanguageUI(session.lang, false);
+      renderMessages(session);
+    }
+
+    function showSetupView() {
+      stopSpeaking();
+      activeSessionId = null;
+      el.chatView.classList.remove('active');
+      el.setupView.classList.remove('hidden');
+      renderHistory();
+      closeMobileSidebar();
+    }
+
+    function deleteSession(id) {
+      sessions = sessions.filter(s => s.id !== id);
+      if (activeSessionId === id) {
+        showSetupView();
+      }
+      saveSessions();
+    }
+
+    // =========================================================
+    // EXPORT & IMPORT JSON
+    // =========================================================
+    function exportHistoryJson() {
+      const payload = {
+        app: 'Panelis AI — Mentor Wawancara',
+        exportedAt: new Date().toISOString(),
+        totalSessions: sessions.length,
+        sessions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `riwayat-wawancara-panelis-ai-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleImportJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = Array.isArray(parsed) ? parsed : parsed.sessions;
+          if (!Array.isArray(imported)) throw new Error('Format JSON tidak dikenali.');
+
+          const existingIds = new Set(sessions.map(s => s.id));
+          let added = 0;
+          imported.forEach(item => {
+            if (item && item.id && Array.isArray(item.messages) && !existingIds.has(item.id)) {
+              sessions.push(item);
+              added++;
+            }
+          });
+          sessions.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          saveSessions();
+          alert(`Import berhasil! ${added} sesi baru ditambahkan.`);
+        } catch (err) {
+          showError('Gagal import JSON: ' + err.message);
+        } finally {
+          el.importFileInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // UI HELPERS & SETTINGS MODAL
+    // =========================================================
+    function setBusy(busy, message = '') {
+      isBusy = busy;
+      el.btnSend.disabled = busy;
+      el.btnEvaluate.disabled = busy;
+      el.btnStartInterview.disabled = busy;
+      if (busy) {
+        setStatus('thinking', message || 'Memproses...');
+      } else if (!isListening) {
+        setStatus('idle', 'Siap. Tekan mikrofon untuk berbicara atau ketik jawabanmu.');
+      }
+    }
+
+    function setStatus(mode, text) {
+      el.statusDot.className = 'pulse-dot' + (mode !== 'idle' ? ' ' + mode : '');
+      el.statusText.textContent = text;
+    }
+
+    function showError(msg) {
+      el.errorBannerText.textContent = '⚠ ' + msg;
+      el.errorBanner.classList.remove('hidden');
+    }
+
+    function hideError() {
+      el.errorBanner.classList.add('hidden');
+    }
+
+    function updateApiIndicator() {
+      const count = getApiKeys().length;
+      el.apiStatusDot.classList.toggle('ready', count > 0);
+    }
+
+    function updateVoiceBadge() {
+      if (settings.ttsEngine === 'gemini') {
+        el.activeVoiceBadge.textContent = `AI Voice: ${settings.geminiVoice}`;
+      } else {
+        el.activeVoiceBadge.textContent = 'Suara Browser';
+      }
+    }
+
+    function syncTtsEngineBoxes() {
+      const isGemini = el.ttsEngineSelect.value === 'gemini';
+      el.geminiVoiceBox.classList.toggle('hidden', !isGemini);
+      el.browserVoiceBox.classList.toggle('hidden', isGemini);
+    }
+
+    function setLanguageUI(lang, save = true) {
+      settings.lang = lang;
+      el.langId.classList.toggle('active', lang === 'id-ID');
+      el.langEn.classList.toggle('active', lang === 'en-US');
+      if (save) saveSettings();
+      populateVoiceSelect();
+
+      const active = getActiveSession();
+      if (active && save) {
+        active.lang = lang;
+        el.activeLangBadge.textContent = lang === 'en-US' ? 'EN' : 'ID';
+        saveSessions();
+      }
+    }
+
+    function openSettingsModal() {
+      el.apiKeysInput.value = settings.apiKey || '';
+      const hasOption = Array.from(el.modelSelect.options).some(o => o.value === settings.model);
+      if (hasOption) {
+        el.modelSelect.value = settings.model;
+        el.customModelInput.style.display = 'none';
+      } else {
+        el.modelSelect.value = '__custom__';
+        el.customModelInput.value = settings.model;
+        el.customModelInput.style.display = 'block';
+      }
+      el.autoFallbackToggle.checked = settings.autoFallback !== false;
+      el.ttsEngineSelect.value = settings.ttsEngine || 'gemini';
+      el.ttsModelSelect.value = settings.ttsModel || 'gemini-3.8-flash-lite-tts';
+      el.geminiVoiceSelect.value = settings.geminiVoice || 'Kore';
+      el.voiceToneSelect.value = settings.voiceTone || 'natural';
+      syncTtsEngineBoxes();
+
+      el.modelCheckNote.className = 'status-note';
+      el.modelCheckNote.textContent = '';
+      el.voiceTestNote.className = 'status-note';
+      el.voiceTestNote.textContent = '';
+
+      el.rateRange.value = settings.rate || 1.0;
+      el.rateValue.textContent = `${parseFloat(el.rateRange.value).toFixed(2)}x`;
+      el.autoSpeakToggle.checked = settings.autoSpeak;
+      el.autoSendToggle.checked = settings.autoSend;
+      populateVoiceSelect();
+      el.settingsModal.classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      el.settingsModal.classList.remove('open');
+    }
+
+    function autoResizeTextarea() {
+      el.userInput.style.height = 'auto';
+      el.userInput.style.height = Math.min(el.userInput.scrollHeight, 130) + 'px';
+    }
+
+    function closeMobileSidebar() {
+      el.sidebar.classList.remove('open');
+      el.sidebarOverlay.classList.remove('open');
+    }
+
+    // =========================================================
+    // EVENT LISTENERS & INIT
+    // =========================================================
+    el.btnToggleSidebar.addEventListener('click', () => {
+      el.sidebar.classList.toggle('open');
+      el.sidebarOverlay.classList.toggle('open');
+    });
+    el.sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+    el.langId.addEventListener('click', () => setLanguageUI('id-ID', true));
+    el.langEn.addEventListener('click', () => setLanguageUI('en-US', true));
+
+    el.btnNewSession.addEventListener('click', showSetupView);
+    el.btnOpenSettings.addEventListener('click', openSettingsModal);
+    el.btnCheckApiFromSetup.addEventListener('click', openSettingsModal);
+    el.btnCloseSettings.addEventListener('click', closeSettingsModal);
+    el.settingsModal.addEventListener('click', (e) => {
+      if (e.target === el.settingsModal) closeSettingsModal();
+    });
+
+    el.modelSelect.addEventListener('change', () => {
+      el.customModelInput.style.display = el.modelSelect.value === '__custom__' ? 'block' : 'none';
+    });
+
+    el.ttsEngineSelect.addEventListener('change', syncTtsEngineBoxes);
+    el.btnFetchModels.addEventListener('click', fetchAvailableModels);
+    el.btnTestVoice.addEventListener('click', handleTestVoice);
+
+    el.rateRange.addEventListener('input', () => {
+      el.rateValue.textContent = `${parseFloat(el.rateRange.value).toFixed(2)}x`;
+    });
+
+    el.btnClearKey.addEventListener('click', () => {
+      el.apiKeysInput.value = '';
+      settings.apiKey = '';
+      saveSettings();
+    });
+
+    el.btnSaveSettings.addEventListener('click', () => {
+      settings.apiKey = el.apiKeysInput.value.trim();
+      const chosenModel = el.modelSelect.value === '__custom__'
+        ? el.customModelInput.value.trim()
+        : el.modelSelect.value;
+      settings.model = chosenModel || DEFAULT_SETTINGS.model;
+      settings.autoFallback = el.autoFallbackToggle.checked;
+      settings.ttsEngine = el.ttsEngineSelect.value;
+      settings.ttsModel = el.ttsModelSelect.value;
+      settings.geminiVoice = el.geminiVoiceSelect.value;
+      settings.voiceTone = el.voiceToneSelect.value;
+      settings.rate = parseFloat(el.rateRange.value) || 1.0;
+      settings.autoSpeak = el.autoSpeakToggle.checked;
+      settings.autoSend = el.autoSendToggle.checked;
+      if (settings.lang === 'id-ID') {
+        settings.voiceId = el.voiceSelect.value;
+      } else {
+        settings.voiceEn = el.voiceSelect.value;
+      }
+      activeKeyIndex = 0;
+      saveSettings();
+      hideError();
+      closeSettingsModal();
+    });
+
+    el.btnStartInterview.addEventListener('click', startNewInterview);
+    el.btnSend.addEventListener('click', handleSendUserMessage);
+    el.btnMic.addEventListener('click', toggleMic);
+    el.btnStopSpeak.addEventListener('click', stopSpeaking);
+    el.btnEvaluate.addEventListener('click', handleEvaluateSession);
+
+    el.userInput.addEventListener('input', autoResizeTextarea);
+    el.userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendUserMessage();
+      }
+    });
+
+    el.btnExportJson.addEventListener('click', exportHistoryJson);
+    el.btnImportJson.addEventListener('click', () => el.importFileInput.click());
+    el.importFileInput.addEventListener('change', handleImportJson);
+
+    el.btnClearAll.addEventListener('click', () => {
+      if (!sessions.length) return;
+      if (confirm('Hapus semua riwayat sesi wawancara di browser ini? Pastikan sudah Export JSON jika perlu cadangan.')) {
+        sessions = [];
+        saveSessions();
+        showSetupView();
+      }
+    });
+
+    // Boot
+    if (window.location.protocol === 'file:') {
+      el.protocolBanner.classList.remove('hidden');
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    setLanguageUI(settings.lang, false);
+    updateApiIndicator();
+    updateVoiceBadge();
+    renderHistory();
+  </script>
+</body>
+</html>
