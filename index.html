@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Panelis AI — Mentor Wawancara Beasiswa & Kerja</title>
+  <title>Panelis AI — Mentor Wawancara &amp; Whiteboard Tutor</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -17,6 +17,8 @@
       --primary-soft: #eff6ff;
       --accent: #0f766e;
       --accent-soft: #f0fdfa;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
       --warn: #d97706;
@@ -26,6 +28,7 @@
       --radius: 14px;
       --radius-sm: 10px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --hand-font: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -171,6 +174,17 @@
     .btn-accent:hover:not(:disabled) {
       background: #115e59;
       border-color: #115e59;
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+
+    .btn-purple:hover:not(:disabled) {
+      background: #6d28d9;
+      border-color: #6d28d9;
     }
 
     .btn-danger {
@@ -534,7 +548,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 240px;
+      max-width: 220px;
     }
 
     .session-actions {
@@ -599,7 +613,14 @@
       font-weight: 700;
       letter-spacing: 0.02em;
       text-transform: uppercase;
-      opacity: 0.82;
+      opacity: 0.85;
+      flex-wrap: wrap;
+    }
+
+    .msg-actions-inline {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .msg-speak-btn {
@@ -614,6 +635,18 @@
     }
 
     .msg-speak-btn:hover { background: #e2e8f0; }
+
+    .msg-coach-btn {
+      border: none;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .msg-coach-btn:hover { background: #ede9fe; }
 
     .msg-body p { margin-bottom: 8px; }
     .msg-body p:last-child { margin-bottom: 0; }
@@ -735,6 +768,175 @@
       resize: none;
     }
 
+    /* =========================================================
+       WHITEBOARD TUTOR OVERLAY (AUDIO-SYNCED SMART BOARD)
+       ========================================================= */
+    .wb-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 60;
+    }
+    .wb-overlay.open { display: flex; }
+
+    .wb-shell {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 1020px;
+      height: 94dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
+      border: 1px solid var(--border);
+    }
+
+    .wb-header {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+
+    .wb-title-wrap h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .wb-title-wrap p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .wb-style-bar {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wb-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wb-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .wb-chip:hover { border-color: var(--purple); color: var(--purple); }
+    .wb-chip.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .wb-prompt-row {
+      display: flex;
+      gap: 6px;
+    }
+    .wb-prompt-row input {
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+
+    .wb-canvas-wrap {
+      flex: 1;
+      position: relative;
+      background-color: #fcfdfe;
+      background-image: radial-gradient(#d5dde7 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+      min-height: 260px;
+      touch-action: none;
+    }
+
+    #wbCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wb-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: rgba(124, 58, 237, 0.12);
+    }
+
+    .wb-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7c3aed, #0f766e);
+      transition: width 0.08s linear;
+    }
+
+    .wb-floating-tools {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(6px);
+      max-width: 96%;
+      overflow-x: auto;
+    }
+
+    .wb-tool-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .wb-tool-btn:hover { background: var(--bg); }
+    .wb-tool-btn.active { background: var(--purple-soft); color: var(--purple); }
+
+    .wb-caption-bar {
+      padding: 10px 15px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      line-height: 1.5;
+      max-height: 110px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .wb-caption-bar strong { color: #c4b5fd; }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -820,6 +1022,7 @@
       .form-grid { grid-template-columns: 1fr; }
       .brand-text p { display: none; }
       .btn-label-hide { display: none; }
+      .wb-shell { height: 97dvh; border-radius: 12px; }
     }
   </style>
 </head>
@@ -832,7 +1035,7 @@
       <div class="brand-icon">AI</div>
       <div class="brand-text">
         <h1>Panelis AI</h1>
-        <p>Mentor Wawancara Beasiswa &amp; Kerja (Anti-429 &amp; Suara Natural)</p>
+        <p>Mentor Wawancara + Whiteboard Tutor Sinkron Suara</p>
       </div>
     </div>
     <div class="header-actions">
@@ -888,7 +1091,7 @@
         <div class="setup-card">
           <h2>Mulai Simulasi Wawancara</h2>
           <p class="setup-subtitle">
-            Panelis AI berbicara dengan suara natural bergaya AI Studio Voice Over, bersikap netral, objektif, dan dilengkapi <b>Rotasi Multi-API Key &amp; Auto-Fallback Model</b> agar tahan terhadap batas kuota (429).
+            Suara panelis 100% konsisten memakai <b>Gemini AI Studio Voice</b> (tanpa loncat ke suara robot browser). Jika bingung di tengah wawancara, buka <b>🎨 Papan Tulis Coach</b>—suara otomatis ikut gaya gosip/analogi dan gambar berjalan pelan sinkron dengan suara!
           </p>
 
           <div class="form-grid">
@@ -949,8 +1152,9 @@
             <span class="badge badge-ai-voice" id="activeVoiceBadge">AI Voice: Kore</span>
           </div>
           <div class="session-actions">
-            <button class="btn" id="btnStopSpeak" title="Hentikan Suara AI">🔇 Stop Suara</button>
-            <button class="btn btn-accent" id="btnEvaluate">📊 Akhiri &amp; Evaluasi</button>
+            <button class="btn btn-purple" id="btnOpenWhiteboard" title="Minta arahan dengan gaya gosip/analogi sambil digambar di papan tulis">🎨 Bingung? Papan Tulis</button>
+            <button class="btn" id="btnStopSpeak" title="Hentikan Suara AI">🔇 Stop</button>
+            <button class="btn btn-accent" id="btnEvaluate">📊 Evaluasi</button>
           </div>
         </div>
 
@@ -975,6 +1179,51 @@
     </main>
   </div>
 
+  <!-- =========================================================
+       WHITEBOARD COACH OVERLAY (AUDIO-SYNCED LIVE DRAWING)
+       ========================================================= -->
+  <div class="wb-overlay" id="wbOverlay">
+    <div class="wb-shell" role="dialog" aria-modal="true" aria-label="Papan Tulis Coach Live">
+      <div class="wb-header">
+        <div class="wb-title-wrap">
+          <h3>🎨 Papan Tulis Coach (Sinkron Suara &amp; Gaya)</h3>
+          <p id="wbContextLabel">Mengarahkan cara menjawab pertanyaan terakhir tanpa mengganggu skor wawancara.</p>
+        </div>
+        <button class="btn btn-primary" id="btnCloseWb">↩ Lanjut Wawancara</button>
+      </div>
+
+      <div class="wb-style-bar">
+        <div class="wb-chips" id="wbStyleChips">
+          <button class="wb-chip active" data-style="gosip">☕ Gaya Gosip Santai</button>
+          <button class="wb-chip" data-style="analogi">💡 Analogi Sehari-hari</button>
+          <button class="wb-chip" data-style="star">🧩 Peta Alur STAR</button>
+          <button class="wb-chip" data-style="tongkrongan">🗣 Bahasa Tongkrongan</button>
+        </div>
+        <div class="wb-prompt-row">
+          <input type="text" id="wbCustomPrompt" placeholder="Opsional: misal 'jelasin pake analogi kapten tim futsal'..." />
+          <button class="btn btn-purple" id="btnGenerateWb">✨ Gambar &amp; Jelaskan</button>
+        </div>
+      </div>
+
+      <div class="wb-canvas-wrap" id="wbCanvasWrap">
+        <div class="wb-progress-track"><div class="wb-progress-fill" id="wbProgressFill"></div></div>
+        <canvas id="wbCanvas"></canvas>
+
+        <div class="wb-floating-tools">
+          <button class="wb-tool-btn" id="wbReplayBtn" title="Putar ulang animasi gambar & suara">▶ Putar Ulang</button>
+          <button class="wb-tool-btn" id="wbPauseBtn" title="Jeda atau lanjutkan suara & gambar">⏸ Jeda</button>
+          <button class="wb-tool-btn" id="wbDrawToggle" title="Coret-coret sendiri di papan tulis">✏ Coret</button>
+          <button class="wb-tool-btn" id="wbClearDoodle" title="Hapus coretan kamu">🧹 Hapus</button>
+          <button class="wb-tool-btn" id="wbSavePng" title="Unduh gambar papan tulis sebagai PNG">💾 PNG</button>
+        </div>
+      </div>
+
+      <div class="wb-caption-bar" id="wbCaptionBar">
+        <strong>Coach:</strong> Pilih gaya penjelasan di atas (misalnya <em>☕ Gaya Gosip Santai</em>), lalu klik <b>✨ Gambar &amp; Jelaskan</b>. Suara otomatis menyesuaikan gaya pilihanmu dan papan tulis akan menggambar pelan mengikuti suara!
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -987,7 +1236,7 @@
           <label for="apiKeysInput">Gemini API Key — Bisa Isi 1 atau Banyak (1 Key per Baris)</label>
           <textarea id="apiKeysInput" rows="3" placeholder="AQ.key_akun_pertama&#10;AQ.key_akun_kedua_opsional" style="font-family:monospace; font-size:12px;"></textarea>
           <span class="hint">
-            <b>Anti-429:</b> Kamu bisa menempel 2–3 API Key dari akun Google berbeda (pisahkan dengan Enter). Jika Key #1 terkena limit kuota (429), aplikasi otomatis pindah ke Key #2 dan seterusnya! Ambil di <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.
+            <b>Anti-429:</b> Masukkan 2–3 API Key dari akun Google berbeda (pisahkan dengan Enter) agar suara AI Studio dan chat berjalan mulus tanpa jeda. Ambil di <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>.
           </span>
         </div>
 
@@ -1000,7 +1249,7 @@
               <option value="gemini-4-neon">gemini-4-neon (Generasi 4 Cepat)</option>
               <option value="__custom__">Ketik Nama Model Manual...</option>
             </select>
-            <button class="btn" id="btnFetchModels" type="button" title="Muat daftar model aktif dari API Key kamu">🔄 Cek Model</button>
+            <button class="btn" id="btnFetchModels" type="button">🔄 Cek Model</button>
           </div>
           <input type="text" id="customModelInput" placeholder="Contoh: gemini-3.5-flash-lite" style="display:none; margin-top:6px;" />
           <div id="modelCheckNote" class="status-note"></div>
@@ -1009,7 +1258,7 @@
         <div class="toggle-row">
           <div>
             <strong>Auto-Fallback Model &amp; Key saat Limit (429)</strong>
-            <span>Otomatis mencoba model &amp; API Key cadangan jika kuota penuh.</span>
+            <span>Otomatis pindah ke model &amp; API Key cadangan jika kuota penuh.</span>
           </div>
           <input type="checkbox" id="autoFallbackToggle" checked />
         </div>
@@ -1019,10 +1268,9 @@
         <div class="form-group">
           <label for="ttsEngineSelect">Mesin Suara Output</label>
           <select id="ttsEngineSelect">
-            <option value="gemini">Gemini AI Studio Voice (Natural, Ekspresif, Seperti Manusia)</option>
-            <option value="browser">Suara Browser Bawaan (Hemat 50% Kuota API)</option>
+            <option value="gemini">Gemini AI Studio Voice (100% Natural — Tidak Loncat ke Robot)</option>
+            <option value="browser">Suara Browser Bawaan (Hemat Kuota API)</option>
           </select>
-          <span class="hint">Tips: Suara Gemini memakai 1 kuota tambahan per giliran. Jika sedang kena limit, aplikasi otomatis fallback ke suara browser.</span>
         </div>
 
         <!-- Gemini Native TTS Controls -->
@@ -1054,12 +1302,21 @@
           </div>
 
           <div class="form-group">
-            <label for="voiceToneSelect">Gaya Intonasi &amp; Pembawaan</label>
+            <label for="voiceToneSelect">Gaya Intonasi Panelis Wawancara</label>
             <select id="voiceToneSelect">
               <option value="natural">Profesional &amp; Natural (Seperti HR / Panelis Beasiswa Asli)</option>
               <option value="strict">Tegas, Serius &amp; Kritis (Panelis Senior / Stress Interview)</option>
               <option value="warm">Hangat &amp; Percakapan Santai (User Interview / Diskusi)</option>
             </select>
+            <span class="hint">Di Papan Tulis Coach, nada suara otomatis berubah mengikuti mode Gosip / Analogi / Tongkrongan.</span>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Izinkan Fallback ke Suara Browser jika AI Voice Limit</strong>
+              <span>Matikan (disarankan) agar tidak pernah loncat ke suara kaku Mbah Google.</span>
+            </div>
+            <input type="checkbox" id="allowBrowserFallbackToggle" />
           </div>
         </div>
 
@@ -1122,10 +1379,16 @@
       'gemini-4-neon'
     ];
 
+    const FALLBACK_TTS_MODELS = [
+      'gemini-3.8-flash-lite-tts',
+      'gemini-3.8-flash-tts'
+    ];
+
     const DEFAULT_SETTINGS = {
-      apiKey: '', // supports newline-separated multiple keys
+      apiKey: '',
       model: 'gemini-3.5-flash-lite',
       autoFallback: true,
+      allowBrowserFallback: false,
       lang: 'id-ID',
       ttsEngine: 'gemini',
       ttsModel: 'gemini-3.8-flash-lite-tts',
@@ -1148,6 +1411,19 @@
     let currentAudio = null;
     let activeKeyIndex = 0;
     const audioCache = new Map();
+
+    // Whiteboard state
+    let wbStyle = 'gosip';
+    let wbQuestionTarget = '';
+    let wbCurrentPlan = null;
+    let wbCurrentAudioUrl = null;
+    let wbRafId = null;
+    let wbManualProgress = 0; // used when audio isn't playing
+    let wbLastProgress = 0;
+    let wbUserDrawMode = false;
+    let wbIsDrawing = false;
+    let wbUserStrokes = [];
+    let wbCurrentStroke = [];
 
     // =========================================================
     // DOM ELEMENTS
@@ -1183,6 +1459,7 @@
       activeTargetTitle: document.getElementById('activeTargetTitle'),
       activeLangBadge: document.getElementById('activeLangBadge'),
       activeVoiceBadge: document.getElementById('activeVoiceBadge'),
+      btnOpenWhiteboard: document.getElementById('btnOpenWhiteboard'),
       btnStopSpeak: document.getElementById('btnStopSpeak'),
       btnEvaluate: document.getElementById('btnEvaluate'),
       messagesContainer: document.getElementById('messagesContainer'),
@@ -1192,6 +1469,23 @@
       btnMic: document.getElementById('btnMic'),
       userInput: document.getElementById('userInput'),
       btnSend: document.getElementById('btnSend'),
+      // Whiteboard DOM
+      wbOverlay: document.getElementById('wbOverlay'),
+      btnCloseWb: document.getElementById('btnCloseWb'),
+      wbContextLabel: document.getElementById('wbContextLabel'),
+      wbStyleChips: document.getElementById('wbStyleChips'),
+      wbCustomPrompt: document.getElementById('wbCustomPrompt'),
+      btnGenerateWb: document.getElementById('btnGenerateWb'),
+      wbCanvasWrap: document.getElementById('wbCanvasWrap'),
+      wbCanvas: document.getElementById('wbCanvas'),
+      wbProgressFill: document.getElementById('wbProgressFill'),
+      wbReplayBtn: document.getElementById('wbReplayBtn'),
+      wbPauseBtn: document.getElementById('wbPauseBtn'),
+      wbDrawToggle: document.getElementById('wbDrawToggle'),
+      wbClearDoodle: document.getElementById('wbClearDoodle'),
+      wbSavePng: document.getElementById('wbSavePng'),
+      wbCaptionBar: document.getElementById('wbCaptionBar'),
+      // Settings DOM
       settingsModal: document.getElementById('settingsModal'),
       btnCloseSettings: document.getElementById('btnCloseSettings'),
       apiKeysInput: document.getElementById('apiKeysInput'),
@@ -1206,6 +1500,7 @@
       ttsModelSelect: document.getElementById('ttsModelSelect'),
       geminiVoiceSelect: document.getElementById('geminiVoiceSelect'),
       voiceToneSelect: document.getElementById('voiceToneSelect'),
+      allowBrowserFallbackToggle: document.getElementById('allowBrowserFallbackToggle'),
       btnTestVoice: document.getElementById('btnTestVoice'),
       voiceTestNote: document.getElementById('voiceTestNote'),
       voiceSelect: document.getElementById('voiceSelect'),
@@ -1217,6 +1512,8 @@
       btnClearKey: document.getElementById('btnClearKey'),
       btnSaveSettings: document.getElementById('btnSaveSettings')
     };
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
     // =========================================================
     // STORAGE & MULTI-KEY HELPERS
@@ -1464,7 +1761,7 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
       return { ok: true, text, sources };
     }
 
-    async function callGemini(session, extraUserPrompt = null) {
+    async function callGeminiRawPayload(basePayload, allowSearch = false) {
       const keys = getApiKeys();
       if (!keys.length) {
         openSettingsModal();
@@ -1476,12 +1773,48 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
         ? [primaryModel, ...FALLBACK_CHAT_MODELS.filter(m => m !== primaryModel)]
         : [primaryModel];
 
+      let lastErr = null;
+      const totalKeys = keys.length;
+
+      for (let mIdx = 0; mIdx < modelQueue.length; mIdx++) {
+        const modelId = modelQueue[mIdx];
+        for (let kStep = 0; kStep < totalKeys; kStep++) {
+          const kIdx = (activeKeyIndex + kStep) % totalKeys;
+          const apiKey = keys[kIdx];
+          const payload = { ...basePayload };
+          if (allowSearch && mIdx === 0 && kStep === 0) {
+            payload.tools = [{ google_search: {} }];
+          }
+          if (mIdx > 0 || kStep > 0) {
+            setStatus('thinking', `Pindah otomatis ke Key #${kIdx + 1} (${modelId})...`);
+          }
+          const result = await callGeminiOnce(apiKey, modelId, payload);
+          if (result.ok) {
+            activeKeyIndex = kIdx;
+            return { text: result.text, sources: result.sources };
+          }
+          lastErr = result;
+          if (result.status === 0 || !settings.autoFallback) break;
+        }
+        if (lastErr?.status === 0 || !settings.autoFallback) break;
+      }
+
+      if (lastErr?.status === 429) {
+        throw new Error(
+          `Semua API Key (${totalKeys} key) & model cadangan sedang mencapai batas kuota tier gratis (HTTP 429). ` +
+          `Tambahkan API Key cadangan di Pengaturan (1 key per baris) atau tunggu 1 menit.`
+        );
+      }
+      if (lastErr?.status === 400 || lastErr?.status === 401 || lastErr?.status === 403) {
+        throw new Error(`API Key ditolak (HTTP ${lastErr.status}). Detail: ${lastErr.detail}`);
+      }
+      throw new Error(`Gagal memanggil Gemini (HTTP ${lastErr?.status || '?'}): ${lastErr?.detail || 'Unknown error'}`);
+    }
+
+    async function callGemini(session, extraUserPrompt = null) {
       const contents = session.messages
         .filter(m => m.role === 'user' || m.role === 'model')
-        .map(m => ({
-          role: m.role,
-          parts: [{ text: m.text }]
-        }));
+        .map(m => ({ role: m.role, parts: [{ text: m.text }] }));
 
       if (extraUserPrompt) {
         contents.push({ role: 'user', parts: [{ text: extraUserPrompt }] });
@@ -1492,58 +1825,34 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
         contents
       };
 
-      let lastErr = null;
-      const totalKeys = keys.length;
-
-      for (let mIdx = 0; mIdx < modelQueue.length; mIdx++) {
-        const modelId = modelQueue[mIdx];
-
-        for (let kStep = 0; kStep < totalKeys; kStep++) {
-          const kIdx = (activeKeyIndex + kStep) % totalKeys;
-          const apiKey = keys[kIdx];
-
-          // Try with search grounding only on first attempt if enabled; drop search on fallback to avoid search quota 429
-          const payload = { ...basePayload };
-          if (session.useSearch && mIdx === 0 && kStep === 0) {
-            payload.tools = [{ google_search: {} }];
-          }
-
-          if (mIdx > 0 || kStep > 0) {
-            setStatus('thinking', `Kuota penuh — pindah otomatis ke Key #${kIdx + 1} (${modelId})...`);
-          }
-
-          const result = await callGeminiOnce(apiKey, modelId, payload);
-          if (result.ok) {
-            activeKeyIndex = kIdx;
-            return { text: result.text, sources: result.sources };
-          }
-
-          lastErr = result;
-          // If network down, stop immediately
-          if (result.status === 0) break;
-          // If 429 or 404 or 503, continue rotating keys/models
-          if (!settings.autoFallback) break;
-        }
-        if (lastErr?.status === 0 || !settings.autoFallback) break;
-      }
-
-      if (lastErr?.status === 429) {
-        throw new Error(
-          `Semua API Key (${totalKeys} key) & model cadangan sedang mencapai batas kuota tier gratis (HTTP 429). ` +
-          `Solusi cepat: (1) Tunggu 1 menit jika baru saja dipakai intensif, (2) Tambahkan API Key kedua dari akun Gmail lain di menu Pengaturan (1 key per baris), atau (3) Ganti Mesin Suara ke "Suara Browser" agar hemat 50% kuota.`
-        );
-      }
-      if (lastErr?.status === 400 || lastErr?.status === 401 || lastErr?.status === 403) {
-        throw new Error(`API Key ditolak (HTTP ${lastErr.status}). Pastikan key aktif di aistudio.google.com/api-keys. Detail: ${lastErr.detail}`);
-      }
-      throw new Error(`Gagal memanggil Gemini (HTTP ${lastErr?.status || '?'}): ${lastErr?.detail || 'Unknown error'}`);
+      return callGeminiRawPayload(basePayload, Boolean(session.useSearch));
     }
 
     // =========================================================
-    // GEMINI NATIVE TTS (MULTI-KEY ROTATION) + BROWSER FALLBACK
+    // GEMINI NATIVE TTS (100% CONSISTENT VOICE + STYLE-MATCHED)
     // =========================================================
     function getToneStyleInstruction(tone, lang) {
       const isEn = lang === 'en-US';
+      if (tone === 'wb_gosip') {
+        return isEn
+          ? 'Speak like a lively, expressive best friend spilling hot juicy gossip! Dynamic pitch changes, playful conspiratorial tone, expressive pauses, super engaging and human.'
+          : 'Bicara persis seperti sahabat yang lagi ngegosip paling seru di kampus atau tongkrongan dalam Bahasa Indonesia super alami! Intonasi naik-turun hidup, ekspresif, agak bisik-bisik penasaran lalu antusias, jeda natural, sama sekali tidak kaku.';
+      }
+      if (tone === 'wb_tongkrongan') {
+        return isEn
+          ? 'Speak like a chill, warm college buddy hanging out over coffee. Super relaxed, friendly, natural everyday cadence.'
+          : 'Bicara seperti teman dekat di tongkrongan kopi dalam Bahasa Indonesia santai dan akrab. Nada santai, mengalir bebas, hangat, tidak seperti membaca teks.';
+      }
+      if (tone === 'wb_analogi') {
+        return isEn
+          ? 'Speak like a charismatic storyteller and favorite tutor revealing a clever everyday analogy. Warm, clear, expressive pacing.'
+          : 'Bicara seperti tutor favorit yang jago bercerita pakai analogi kehidupan sehari-hari dalam Bahasa Indonesia alami. Hangat, antusias, artikulasi jelas, jeda pas saat menjelaskan poin penting.';
+      }
+      if (tone === 'wb_star') {
+        return isEn
+          ? 'Speak like a sharp, encouraging career coach walking step-by-step through a whiteboard blueprint. Confident, rhythmic, natural human voice.'
+          : 'Bicara seperti coach karier yang cerdas, tenang, dan menyemangati saat menjelaskan langkah demi langkah di papan tulis dalam Bahasa Indonesia alami. Ritme enak diikuti, jelas, dan ekspresif.';
+      }
       if (tone === 'strict') {
         return isEn
           ? 'Speak as a serious, sharp, analytical senior interview panelist. Natural human cadence, firm and inquisitive intonation, clear pauses, zero robotic tone.'
@@ -1551,8 +1860,8 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
       }
       if (tone === 'warm') {
         return isEn
-          ? 'Speak as a warm, approachable, conversational hiring manager. Expressive natural human voice, relaxed pacing, engaging intonation.'
-          : 'Bicara seperti pewawancara yang hangat, ramah, dan komunikatif dalam Bahasa Indonesia alami. Nada santai tapi profesional, intonasi naik-turun alami seperti obrolan langsung.';
+          ? 'Speak as a warm, approachable, conversational mentor. Expressive natural human voice, relaxed pacing, engaging intonation.'
+          : 'Bicara seperti pewawancara yang hangat, ekspresif, dan komunikatif dalam Bahasa Indonesia alami. Nada santai tapi profesional, intonasi naik-turun alami seperti obrolan langsung.';
       }
       return isEn
         ? 'Speak as a calm, articulate, realistic human interviewer conducting a professional scholarship or job interview. Natural pacing, conversational pauses, expressive human intonation.'
@@ -1598,13 +1907,15 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
 
     async function synthesizeGeminiSpeech(text, lang, customOpts = null) {
       const keys = customOpts?.apiKeys ?? getApiKeys();
-      const ttsModel = customOpts?.ttsModel ?? settings.ttsModel ?? 'gemini-3.8-flash-lite-tts';
+      const primaryTtsModel = customOpts?.ttsModel ?? settings.ttsModel ?? 'gemini-3.8-flash-lite-tts';
       const voiceName = customOpts?.voiceName ?? settings.geminiVoice ?? 'Kore';
       const tone = customOpts?.tone ?? settings.voiceTone ?? 'natural';
 
       if (!keys.length) throw new Error('API Key belum diisi.');
 
+      const ttsModels = [primaryTtsModel, ...FALLBACK_TTS_MODELS.filter(m => m !== primaryTtsModel)];
       const styleText = getToneStyleInstruction(tone, lang);
+
       const buildPayload = (includeMetadata) => ({
         contents: [{
           parts: [
@@ -1624,62 +1935,84 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
       });
 
       let lastErr = '';
-      for (let kStep = 0; kStep < keys.length; kStep++) {
-        const kIdx = (activeKeyIndex + kStep) % keys.length;
-        const apiKey = keys[kIdx];
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent`;
-
-        let res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify(buildPayload(true))
-        });
-
-        if (res.status === 400) {
-          res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify(buildPayload(false))
-          });
+      // Try up to 2 rounds with smart backoff so brief RPM bursts NEVER drop to robotic browser voice
+      for (let round = 0; round < 2; round++) {
+        if (round === 1) {
+          setStatus('thinking', 'Menunggu 2 detik agar suara AI Studio tetap natural...');
+          await sleep(2200);
         }
 
-        if (!res.ok) {
-          let msg = res.statusText;
-          try {
-            const j = await res.json();
-            msg = j?.error?.message || msg;
-          } catch {}
-          lastErr = `HTTP ${res.status}: ${msg}`;
-          if (res.status === 429 && kStep + 1 < keys.length) continue;
-          throw new Error(lastErr);
+        for (let mIdx = 0; mIdx < ttsModels.length; mIdx++) {
+          const ttsModel = ttsModels[mIdx];
+          for (let kStep = 0; kStep < keys.length; kStep++) {
+            const kIdx = (activeKeyIndex + kStep) % keys.length;
+            const apiKey = keys[kIdx];
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ttsModel)}:generateContent`;
+
+            let res;
+            try {
+              res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                body: JSON.stringify(buildPayload(true))
+              });
+              if (res.status === 400) {
+                res = await fetch(endpoint, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                  body: JSON.stringify(buildPayload(false))
+                });
+              }
+            } catch {
+              lastErr = 'Koneksi internet terputus.';
+              continue;
+            }
+
+            if (!res.ok) {
+              let msg = res.statusText;
+              try {
+                const j = await res.json();
+                msg = j?.error?.message || msg;
+              } catch {}
+              lastErr = `HTTP ${res.status}: ${msg}`;
+              continue;
+            }
+
+            const data = await res.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const audioPart = parts.find(p => p.inlineData?.data);
+            if (!audioPart) {
+              lastErr = 'Data audio kosong dari server TTS.';
+              continue;
+            }
+
+            const mimeType = (audioPart.inlineData.mimeType || 'audio/wav').toLowerCase();
+            const rawBytes = base64ToUint8Array(audioPart.inlineData.data);
+            const isRiffWav = rawBytes.length > 4 && rawBytes[0] === 0x52 && rawBytes[1] === 0x49 && rawBytes[2] === 0x46 && rawBytes[3] === 0x46;
+
+            let blob;
+            if (isRiffWav || mimeType.includes('wav') || mimeType.includes('mp3') || mimeType.includes('mpeg') || mimeType.includes('ogg')) {
+              blob = new Blob([rawBytes], { type: isRiffWav ? 'audio/wav' : mimeType });
+            } else {
+              const rateMatch = mimeType.match(/rate=(\d+)/);
+              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              blob = pcmToWavBlob(rawBytes, sampleRate, 1, 16);
+            }
+
+            activeKeyIndex = kIdx;
+            return URL.createObjectURL(blob);
+          }
         }
-
-        const data = await res.json();
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        const audioPart = parts.find(p => p.inlineData?.data);
-        if (!audioPart) throw new Error('Server TTS tidak mengembalikan data audio.');
-
-        const mimeType = (audioPart.inlineData.mimeType || 'audio/wav').toLowerCase();
-        const rawBytes = base64ToUint8Array(audioPart.inlineData.data);
-        const isRiffWav = rawBytes.length > 4 && rawBytes[0] === 0x52 && rawBytes[1] === 0x49 && rawBytes[2] === 0x46 && rawBytes[3] === 0x46;
-
-        let blob;
-        if (isRiffWav || mimeType.includes('wav') || mimeType.includes('mp3') || mimeType.includes('mpeg') || mimeType.includes('ogg')) {
-          blob = new Blob([rawBytes], { type: isRiffWav ? 'audio/wav' : mimeType });
-        } else {
-          const rateMatch = mimeType.match(/rate=(\d+)/);
-          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-          blob = pcmToWavBlob(rawBytes, sampleRate, 1, 16);
-        }
-
-        activeKeyIndex = kIdx;
-        return URL.createObjectURL(blob);
       }
 
-      throw new Error(lastErr || 'Gagal menghasilkan suara Gemini TTS.');
+      throw new Error(lastErr || 'Suara AI Studio sedang limit kuota.');
     }
 
     function stopSpeaking() {
+      if (wbRafId) {
+        cancelAnimationFrame(wbRafId);
+        wbRafId = null;
+      }
       if (currentAudio) {
         try {
           currentAudio.pause();
@@ -1725,7 +2058,7 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
       window.speechSynthesis.speak(utter);
     }
 
-    async function speakText(text, lang, cacheKey = null) {
+    async function speakText(text, lang, cacheKey = null, overrideTone = null) {
       stopSpeaking();
 
       const clean = text
@@ -1741,13 +2074,14 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
         return;
       }
 
-      const fullKey = cacheKey ? `${cacheKey}_${settings.geminiVoice}_${settings.voiceTone}` : null;
+      const activeTone = overrideTone || settings.voiceTone || 'natural';
+      const fullKey = cacheKey ? `${cacheKey}_${settings.geminiVoice}_${activeTone}` : null;
 
       try {
         let audioUrl = fullKey ? audioCache.get(fullKey) : null;
         if (!audioUrl) {
           setStatus('thinking', `Menyiapkan suara natural (${settings.geminiVoice})...`);
-          audioUrl = await synthesizeGeminiSpeech(clean, lang);
+          audioUrl = await synthesizeGeminiSpeech(clean, lang, { tone: activeTone });
           if (fullKey) audioCache.set(fullKey, audioUrl);
         }
 
@@ -1760,16 +2094,574 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
             setStatus('idle', 'Giliranmu. Tekan mikrofon untuk menjawab atau ketik di bawah.');
           }
         };
-        audio.onerror = () => {
-          currentAudio = null;
-          speakWithBrowser(clean, lang);
-        };
         await audio.play();
       } catch (err) {
-        console.warn('Gemini TTS fallback ke browser:', err.message);
-        setStatus('speaking', 'Suara AI Studio sedang limit — beralih otomatis ke suara browser...');
-        speakWithBrowser(clean, lang);
+        console.warn('Gemini TTS error:', err.message);
+        if (settings.allowBrowserFallback) {
+          setStatus('speaking', 'Suara AI Studio limit — beralih ke suara browser...');
+          speakWithBrowser(clean, lang);
+        } else {
+          // Stay consistent: DO NOT jump to robotic browser voice!
+          setStatus('idle', 'Suara AI Studio sedang limit sementara. Klik "🔊 Putar Suara" beberapa detik lagi.');
+        }
       }
+    }
+
+    // =========================================================
+    // AUDIO-SYNCED SMART WHITEBOARD TUTOR ENGINE
+    // =========================================================
+    function openWhiteboardForQuestion(questionText = '') {
+      const session = getActiveSession();
+      stopSpeaking();
+
+      let q = questionText;
+      if (!q && session) {
+        const lastAi = [...session.messages].reverse().find(m => m.role === 'model');
+        q = lastAi ? lastAi.text : `Persiapan wawancara ${session.target}`;
+      }
+      wbQuestionTarget = q || 'Cara menjawab pertanyaan wawancara dengan terstruktur';
+
+      const shortQ = wbQuestionTarget.length > 90 ? wbQuestionTarget.slice(0, 90) + '...' : wbQuestionTarget;
+      el.wbContextLabel.textContent = `Topik: "${shortQ}"`;
+      el.wbOverlay.classList.add('open');
+
+      resizeWhiteboardCanvas();
+      if (!wbCurrentPlan) {
+        drawWelcomeBoard();
+      } else {
+        renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+      }
+    }
+
+    function closeWhiteboard() {
+      stopSpeaking();
+      el.wbOverlay.classList.remove('open');
+    }
+
+    function resizeWhiteboardCanvas() {
+      const rect = el.wbCanvasWrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      el.wbCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      el.wbCanvas.height = Math.max(260, Math.floor(rect.height * dpr));
+      const ctx = el.wbCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawWelcomeBoard() {
+      const ctx = el.wbCanvas.getContext('2d');
+      const w = el.wbCanvasWrap.clientWidth;
+      const h = el.wbCanvasWrap.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      el.wbProgressFill.style.width = '0%';
+
+      ctx.save();
+      const handFont = getComputedStyle(document.documentElement).getPropertyValue('--hand-font');
+      ctx.font = `700 ${w < 500 ? 18 : 22}px ${handFont}`;
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'center';
+      ctx.fillText('Papan Tulis Coach Siap!', w / 2, h / 2 - 16);
+      ctx.font = `500 ${w < 500 ? 12.5 : 14}px ${handFont}`;
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('Pilih gaya (Gosip / Analogi / STAR) lalu klik "✨ Gambar & Jelaskan"', w / 2, h / 2 + 14);
+      ctx.restore();
+    }
+
+    // Hand-drawn primitives with pen tip coordinate return
+    function drawSketchLine(ctx, x1, y1, x2, y2, color, progress = 1, lw = 2.2) {
+      if (progress <= 0) return null;
+      const p = Math.min(1, progress);
+      const ex = x1 + (x2 - x1) * p;
+      const ey = y1 + (y2 - y1) * p;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const midX = (x1 + ex) / 2 + Math.sin(x1 * 0.05 + y1 * 0.05) * 1.8;
+      const midY = (y1 + ey) / 2 + Math.cos(x2 * 0.05 + y2 * 0.05) * 1.8;
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(midX, midY, ex, ey);
+      ctx.stroke();
+      ctx.restore();
+      return { x: ex, y: ey };
+    }
+
+    function drawSketchArrow(ctx, x1, y1, x2, y2, color, progress = 1) {
+      if (progress <= 0) return null;
+      const tip = drawSketchLine(ctx, x1, y1, x2, y2, color, progress, 2.2);
+      if (progress > 0.85) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const head = 9;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.stroke();
+        ctx.restore();
+      }
+      return tip;
+    }
+
+    function drawSketchRoundedCard(ctx, x, y, w, h, color, progress = 1, active = false) {
+      if (progress <= 0) return null;
+      const p = Math.min(1, progress);
+      ctx.save();
+      if (p > 0.2) {
+        ctx.fillStyle = color;
+        ctx.globalAlpha = (active ? 0.13 : 0.07) * Math.min(1, (p - 0.2) / 0.5);
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 12);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      // Draw perimeter smoothly in 4 segments
+      let tip = null;
+      const p1 = Math.min(1, p * 4);
+      const p2 = Math.max(0, Math.min(1, (p - 0.25) * 4));
+      const p3 = Math.max(0, Math.min(1, (p - 0.5) * 4));
+      const p4 = Math.max(0, Math.min(1, (p - 0.75) * 4));
+      const lw = active ? 2.8 : 2.1;
+      if (p1 > 0) tip = drawSketchLine(ctx, x + 6, y, x + w - 6, y, color, p1, lw);
+      if (p2 > 0) tip = drawSketchLine(ctx, x + w, y + 6, x + w, y + h - 6, color, p2, lw);
+      if (p3 > 0) tip = drawSketchLine(ctx, x + w - 6, y + h, x + 6, y + h, color, p3, lw);
+      if (p4 > 0) tip = drawSketchLine(ctx, x, y + h - 6, x, y + 6, color, p4, lw);
+      ctx.restore();
+      return tip;
+    }
+
+    function drawPenNib(ctx, pt, color) {
+      if (!pt) return;
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(10, -4);
+      ctx.lineTo(22, -4);
+      ctx.lineTo(22, 4);
+      ctx.lineTo(10, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, color, fontSize = 13, bold = false, align = 'left', maxLines = 4) {
+      if (!text) return y;
+      ctx.save();
+      const handFont = getComputedStyle(document.documentElement).getPropertyValue('--hand-font');
+      ctx.font = `${bold ? '700' : '500'} ${fontSize}px ${handFont}`;
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'top';
+
+      const words = String(text).split(/\s+/);
+      let line = '';
+      let curY = y;
+      let linesDrawn = 0;
+
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          linesDrawn++;
+          if (linesDrawn >= maxLines) {
+            ctx.fillText(line.slice(0, Math.max(0, line.length - 1)) + '…', x, curY);
+            ctx.restore();
+            return curY + lineHeight;
+          }
+          ctx.fillText(line, x, curY);
+          line = words[i];
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+      ctx.restore();
+      return curY;
+    }
+
+    function drawUserDoodles(ctx) {
+      ctx.save();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      wbUserStrokes.forEach(stroke => {
+        if (stroke.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) {
+          ctx.lineTo(stroke[i].x, stroke[i].y);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Smart Responsive Grid Layout (Never overlaps on phone OR desktop!)
+    function renderSmartBoard(plan, globalProgress) {
+      wbLastProgress = globalProgress;
+      const ctx = el.wbCanvas.getContext('2d');
+      const w = el.wbCanvasWrap.clientWidth;
+      const h = el.wbCanvasWrap.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      el.wbProgressFill.style.width = `${Math.round(Math.min(1, Math.max(0, globalProgress)) * 100)}%`;
+
+      const isCompact = w < 620;
+      const padX = isCompact ? 14 : 24;
+      const headerH = isCompact ? 54 : 62;
+      const footerH = isCompact ? 78 : 74;
+      const bottomPad = 52; // space for floating toolbar
+
+      const PALETTE = ['#7c3aed', '#1d4ed8', '#d97706', '#0f766e'];
+      const nodes = (plan.nodes || []).slice(0, 4);
+      const totalSegments = nodes.length + 2; // 0: title, 1..N: nodes, N+1: openingLine
+      const segLen = 1 / totalSegments;
+
+      let activePen = null;
+      let activePenColor = '#7c3aed';
+      let activeCaptionText = plan.intro || plan.subtitle || '';
+
+      // 1. Header Title (Segment 0: 0 .. segLen)
+      const pTitle = Math.min(1, globalProgress / (segLen * 0.9));
+      const titleStr = (plan.title || 'Papan Tulis Coach').slice(0, Math.ceil((plan.title || '').length * pTitle));
+      drawWrappedText(ctx, titleStr, padX, 12, w - padX * 2, 22, '#0f766e', isCompact ? 16 : 20, true, 'left', 1);
+      if (pTitle > 0.5 && plan.subtitle) {
+        const subP = Math.min(1, (pTitle - 0.5) / 0.5);
+        const subStr = plan.subtitle.slice(0, Math.ceil(plan.subtitle.length * subP));
+        drawWrappedText(ctx, subStr, padX, isCompact ? 34 : 38, w - padX * 2, 16, '#64748b', isCompact ? 11.5 : 13, false, 'left', 1);
+      }
+
+      // 2. Nodes Area (2x2 clean grid on both mobile & desktop, with arrows connecting 1->2->3->4!)
+      const gridTop = headerH + 6;
+      const gridBottom = Math.max(gridTop + 140, h - footerH - bottomPad - 10);
+      const gridH = gridBottom - gridTop;
+      const gapX = isCompact ? 12 : 24;
+      const gapY = isCompact ? 14 : 20;
+      const cardW = (w - padX * 2 - gapX) / 2;
+      const cardH = Math.max(76, (gridH - gapY) / 2);
+
+      const coords = [
+        { x: padX, y: gridTop },
+        { x: padX + cardW + gapX, y: gridTop },
+        { x: padX, y: gridTop + cardH + gapY },
+        { x: padX + cardW + gapX, y: gridTop + cardH + gapY }
+      ];
+
+      nodes.forEach((node, idx) => {
+        const segStart = (idx + 1) * segLen;
+        const localP = Math.max(0, Math.min(1, (globalProgress - segStart) / segLen));
+        if (localP <= 0) return;
+
+        const isCurrent = globalProgress >= segStart && globalProgress < segStart + segLen;
+        const color = node.color || PALETTE[idx % PALETTE.length];
+        const pos = coords[idx];
+
+        if (isCurrent && node.narration) {
+          activeCaptionText = node.narration;
+        }
+
+        // Draw connecting arrow from previous card
+        if (idx === 1) {
+          drawSketchArrow(ctx, coords[0].x + cardW + 2, coords[0].y + cardH / 2, pos.x - 3, pos.y + cardH / 2, '#94a3b8', Math.min(1, localP * 3));
+        } else if (idx === 2) {
+          drawSketchArrow(ctx, coords[1].x + cardW * 0.25, coords[1].y + cardH + 2, pos.x + cardW * 0.75, pos.y - 3, '#94a3b8', Math.min(1, localP * 3));
+        } else if (idx === 3) {
+          drawSketchArrow(ctx, coords[2].x + cardW + 2, coords[2].y + cardH / 2, pos.x - 3, pos.y + cardH / 2, '#94a3b8', Math.min(1, localP * 3));
+        }
+
+        // Draw card outline smoothly (0..0.45 of localP)
+        const boxP = Math.min(1, localP / 0.45);
+        const boxTip = drawSketchRoundedCard(ctx, pos.x, pos.y, cardW, cardH, color, boxP, isCurrent);
+        if (isCurrent && localP < 0.45 && boxTip) {
+          activePen = boxTip;
+          activePenColor = color;
+        }
+
+        // Draw card badge & heading (0.35..0.65)
+        if (localP > 0.32) {
+          const hP = Math.min(1, (localP - 0.32) / 0.33);
+          const headText = `${node.badge || (idx + 1) + '.'} ${node.heading || ''}`.trim();
+          const shownHead = headText.slice(0, Math.ceil(headText.length * hP));
+          const nextY = drawWrappedText(
+            ctx, shownHead, pos.x + 10, pos.y + 8, cardW - 20,
+            isCompact ? 15 : 17, color, isCompact ? 12 : 13.5, true, 'left', 2
+          );
+
+          // Draw bullet points (0.58..1.0)
+          if (localP > 0.58) {
+            const bP = Math.min(1, (localP - 0.58) / 0.42);
+            const bullets = [node.bullet1, node.bullet2].filter(Boolean).map(b => `• ${b}`).join(' ');
+            const shownBullets = bullets.slice(0, Math.ceil(bullets.length * bP));
+            drawWrappedText(
+              ctx, shownBullets, pos.x + 10, nextY + 2, cardW - 20,
+              isCompact ? 14 : 16, '#1e293b', isCompact ? 11 : 12.5, false, 'left', isCompact ? 3 : 4
+            );
+            if (isCurrent && localP < 0.98) {
+              activePen = { x: pos.x + 12 + (cardW - 28) * bP, y: nextY + 12 };
+              activePenColor = color;
+            }
+          }
+        }
+      });
+
+      // 3. Final Opening Line Box (Last segment)
+      const finalStart = (nodes.length + 1) * segLen;
+      const pFinal = Math.max(0, Math.min(1, (globalProgress - finalStart) / segLen));
+      if (pFinal > 0 && plan.openingLine) {
+        if (globalProgress >= finalStart) {
+          activeCaptionText = `Contoh kalimat siap ucap: "${plan.openingLine}"`;
+        }
+        const fx = padX;
+        const fy = gridBottom + 10;
+        const fw = w - padX * 2;
+        const fh = Math.max(58, footerH - 8);
+        const fTip = drawSketchRoundedCard(ctx, fx, fy, fw, fh, '#dc2626', Math.min(1, pFinal / 0.45), globalProgress >= finalStart);
+        if (pFinal < 0.45 && fTip) {
+          activePen = fTip;
+          activePenColor = '#dc2626';
+        }
+        if (pFinal > 0.35) {
+          const tP = Math.min(1, (pFinal - 0.35) / 0.65);
+          const fullLine = `💬 Coba ucapkan: "${plan.openingLine}"`;
+          drawWrappedText(
+            ctx, fullLine.slice(0, Math.ceil(fullLine.length * tP)),
+            fx + 12, fy + 9, fw - 24, isCompact ? 15 : 17, '#991b1b', isCompact ? 11.5 : 13, true, 'left', 3
+          );
+        }
+      }
+
+      if (activePen && globalProgress < 0.995) {
+        drawPenNib(ctx, activePen, activePenColor);
+      }
+
+      drawUserDoodles(ctx);
+
+      if (activeCaptionText) {
+        const styleLabels = {
+          gosip: '☕ Gosip Coach',
+          analogi: '💡 Analogi Coach',
+          star: '🧩 STAR Coach',
+          tongkrongan: '🗣 Tongkrongan Coach'
+        };
+        el.wbCaptionBar.innerHTML = `<strong>${styleLabels[wbStyle] || 'Coach'}:</strong> ${escapeHtml(activeCaptionText)}`;
+      }
+    }
+
+    function startAudioSyncedWhiteboard(plan, audioUrl) {
+      stopSpeaking();
+      wbCurrentPlan = plan;
+      wbCurrentAudioUrl = audioUrl;
+      el.wbPauseBtn.textContent = '⏸ Jeda';
+
+      if (audioUrl) {
+        const audio = new Audio(audioUrl);
+        currentAudio = audio;
+
+        const syncLoop = () => {
+          if (!currentAudio || currentAudio !== audio) return;
+          if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+            const ratio = Math.min(1, audio.currentTime / audio.duration);
+            renderSmartBoard(plan, ratio);
+          }
+          if (!audio.ended) {
+            wbRafId = requestAnimationFrame(syncLoop);
+          }
+        };
+
+        audio.onplay = () => {
+          el.wbPauseBtn.textContent = '⏸ Jeda';
+          wbRafId = requestAnimationFrame(syncLoop);
+        };
+        audio.onended = () => {
+          renderSmartBoard(plan, 1);
+          el.wbPauseBtn.textContent = '▶ Selesai';
+          currentAudio = null;
+        };
+        audio.play().catch(() => {
+          runTimedWhiteboardFallback(plan);
+        });
+      } else {
+        runTimedWhiteboardFallback(plan);
+      }
+    }
+
+    // Slow, comfortable timed fallback ONLY if audio couldn't be generated (~18 seconds)
+    function runTimedWhiteboardFallback(plan) {
+      const startTime = performance.now();
+      const durationMs = 18000;
+      const loop = (now) => {
+        const ratio = Math.min(1, (now - startTime) / durationMs);
+        renderSmartBoard(plan, ratio);
+        if (ratio < 1) {
+          wbRafId = requestAnimationFrame(loop);
+        }
+      };
+      wbRafId = requestAnimationFrame(loop);
+    }
+
+    async function generateWhiteboardExplanation() {
+      const session = getActiveSession();
+      const lang = session ? session.lang : settings.lang;
+      const target = session ? session.target : 'Wawancara Beasiswa / Kerja';
+      const customReq = el.wbCustomPrompt.value.trim();
+
+      const stylePrompts = {
+        gosip: lang === 'en-US'
+          ? 'Spill hot, witty gossip style ("okay listen closely, here is the real tea on what the panelist actually wants..."). Fun, expressive, memorable.'
+          : 'Gaya ngegosip seru ala kampus/kantor ("eh dengerin deh, sebenernya panelis tuh lagi mancing ini lho..."). Hidup, ekspresif, asyik, gampang nempel.',
+        analogi: lang === 'en-US'
+          ? 'Use one vivid everyday analogy so the candidate immediately gets how to answer.'
+          : 'Gunakan 1 analogi kehidupan sehari-hari yang super relate biar langsung kebayang cara jawabnya.',
+        star: lang === 'en-US'
+          ? 'Break down the ideal answer cleanly into 4 STAR steps (Situation, Task, Action, Result).'
+          : 'Pecah strategi jawaban jadi 4 tahap STAR (Situation, Task, Action, Result) yang konkret.',
+        tongkrongan: lang === 'en-US'
+          ? 'Super casual friend-to-friend coffee shop talk, zero stiff jargon.'
+          : 'Bahasa tongkrongan akrab kayak ngobrol santai sama teman dekat, bebas bahasa kaku.'
+      };
+
+      const prompt = `Kamu adalah Whiteboard Tutor & Coach Wawancara.
+Target wawancara: "${target}".
+Pertanyaan yang bikin kandidat bingung: "${wbQuestionTarget}".
+Gaya bahasa WAJIB: ${stylePrompts[wbStyle] || stylePrompts.gosip}
+${customReq ? `Permintaan tambahan kandidat: "${customReq}"` : ''}
+
+Kembalikan HANYA JSON VALID (tanpa markdown/teks lain di luar JSON) dengan struktur persis ini:
+{
+  "title": "Judul papan tulis menarik (maks 5 kata)",
+  "subtitle": "Subjudul 1 kalimat pendek",
+  "intro": "1 kalimat pembuka lisan sesuai gaya bahasa pilihan",
+  "nodes": [
+    {
+      "badge": "1.",
+      "heading": "Judul Poin 1 (2-4 kata)",
+      "bullet1": "Poin inti singkat (maks 7 kata)",
+      "bullet2": "Contoh/clue singkat (maks 7 kata)",
+      "narration": "Penjelasan lisan 1-2 kalimat untuk poin 1 sesuai gaya bahasa pilihan."
+    },
+    {
+      "badge": "2.",
+      "heading": "Judul Poin 2 (2-4 kata)",
+      "bullet1": "Poin inti singkat",
+      "bullet2": "Contoh/clue singkat",
+      "narration": "Penjelasan lisan 1-2 kalimat untuk poin 2 sesuai gaya bahasa pilihan."
+    },
+    {
+      "badge": "3.",
+      "heading": "Judul Poin 3 (2-4 kata)",
+      "bullet1": "Poin inti singkat",
+      "bullet2": "Contoh/clue singkat",
+      "narration": "Penjelasan lisan 1-2 kalimat untuk poin 3 sesuai gaya bahasa pilihan."
+    },
+    {
+      "badge": "4.",
+      "heading": "Judul Poin 4 (2-4 kata)",
+      "bullet1": "Poin inti singkat",
+      "bullet2": "Contoh/clue singkat",
+      "narration": "Penjelasan lisan 1-2 kalimat untuk poin 4 sesuai gaya bahasa pilihan."
+    }
+  ],
+  "openingLine": "1 kalimat contoh pembuka jawaban profesional yang bisa langsung diucapkan kandidat ke panelis."
+}
+
+Bahasa wajib: ${lang === 'en-US' ? 'English' : 'Bahasa Indonesia'}. Pastikan semua teks di dalam nodes ringkas agar rapi di layar HP.`;
+
+      el.btnGenerateWb.disabled = true;
+      el.btnGenerateWb.textContent = '⏳ Menyiapkan...';
+      el.wbCaptionBar.innerHTML = '<strong>Coach:</strong> 1/2 — Menyusun sketsa papan tulis &amp; skrip...';
+      stopSpeaking();
+
+      try {
+        const res = await callGeminiRawPayload({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        }, false);
+
+        const raw = res.text.trim();
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Format papan tulis tidak terbaca.');
+        const plan = JSON.parse(jsonMatch[0]);
+        if (!Array.isArray(plan.nodes) || !plan.nodes.length) {
+          throw new Error('Isi diagram kosong.');
+        }
+
+        // Build full synchronized speech script matching the exact visual sequence
+        const fullSpeech = [
+          plan.intro,
+          ...plan.nodes.map(n => n.narration),
+          plan.openingLine
+            ? (lang === 'en-US'
+                ? `So when you go back to the panelist, you can start by saying: ${plan.openingLine}`
+                : `Nah, pas balik ke panelis nanti, kamu bisa mulai dengan kalimat ini: ${plan.openingLine}`)
+            : ''
+        ].filter(Boolean).join(' ');
+
+        wbUserStrokes = [];
+        resizeWhiteboardCanvas();
+
+        let audioUrl = null;
+        if (settings.ttsEngine === 'gemini' && getApiKeys().length) {
+          el.wbCaptionBar.innerHTML = `<strong>Coach:</strong> 2/2 — Menyiapkan suara natural gaya <em>${wbStyle}</em> (${settings.geminiVoice}) agar sinkron dengan gambar...`;
+          try {
+            // Pass the EXACT whiteboard style tone (wb_gosip, wb_analogi, wb_star, wb_tongkrongan)!
+            audioUrl = await synthesizeGeminiSpeech(fullSpeech, lang, {
+              tone: `wb_${wbStyle}`
+            });
+          } catch (ttsErr) {
+            console.warn('Whiteboard TTS failed:', ttsErr.message);
+            el.wbCaptionBar.innerHTML = `<strong>Info:</strong> Suara AI Studio sedang limit sementara (${escapeHtml(ttsErr.message)}). Memutar animasi papan tulis terlebih dahulu...`;
+          }
+        }
+
+        startAudioSyncedWhiteboard(plan, audioUrl);
+      } catch (err) {
+        el.wbCaptionBar.innerHTML = `<strong>⚠ Gagal memuat papan tulis:</strong> ${escapeHtml(err.message)}`;
+      } finally {
+        el.btnGenerateWb.disabled = false;
+        el.btnGenerateWb.textContent = '✨ Gambar & Jelaskan';
+      }
+    }
+
+    // Freehand user doodling on whiteboard
+    function getCanvasPoint(e) {
+      const rect = el.wbCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDoodle(e) {
+      if (!wbUserDrawMode) return;
+      e.preventDefault();
+      wbIsDrawing = true;
+      wbCurrentStroke = [getCanvasPoint(e)];
+      wbUserStrokes.push(wbCurrentStroke);
+    }
+
+    function moveDoodle(e) {
+      if (!wbUserDrawMode || !wbIsDrawing) return;
+      e.preventDefault();
+      wbCurrentStroke.push(getCanvasPoint(e));
+      if (wbCurrentPlan) {
+        renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+      } else {
+        drawWelcomeBoard();
+        drawUserDoodles(el.wbCanvas.getContext('2d'));
+      }
+    }
+
+    function endDoodle() {
+      wbIsDrawing = false;
     }
 
     async function handleTestVoice() {
@@ -2062,7 +2954,7 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
     // RENDERING & SAFE MARKDOWN
     // =========================================================
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -2137,7 +3029,10 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
           div.innerHTML = `
             <div class="msg-header">
               <span>Panelis AI</span>
-              <button class="msg-speak-btn" data-speak-idx="${idx}">🔊 Putar Suara</button>
+              <div class="msg-actions-inline">
+                <button class="msg-coach-btn" data-wb-idx="${idx}">🎨 Bingung? Jelasin di Papan Tulis</button>
+                <button class="msg-speak-btn" data-speak-idx="${idx}">🔊 Putar Suara</button>
+              </div>
             </div>
             <div class="msg-body">${renderSimpleMarkdown(msg.text)}</div>
             ${sourcesHtml}
@@ -2151,6 +3046,14 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
           const i = Number(btn.getAttribute('data-speak-idx'));
           const m = session.messages[i];
           if (m) speakText(m.text, session.lang, `${session.id}_${i}`);
+        });
+      });
+
+      el.messagesContainer.querySelectorAll('[data-wb-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-wb-idx'));
+          const m = session.messages[i];
+          if (m) openWhiteboardForQuestion(m.text);
         });
       });
 
@@ -2359,6 +3262,7 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
       el.ttsModelSelect.value = settings.ttsModel || 'gemini-3.8-flash-lite-tts';
       el.geminiVoiceSelect.value = settings.geminiVoice || 'Kore';
       el.voiceToneSelect.value = settings.voiceTone || 'natural';
+      el.allowBrowserFallbackToggle.checked = Boolean(settings.allowBrowserFallback);
       syncTtsEngineBoxes();
 
       el.modelCheckNote.className = 'status-note';
@@ -2437,6 +3341,7 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
       settings.ttsModel = el.ttsModelSelect.value;
       settings.geminiVoice = el.geminiVoiceSelect.value;
       settings.voiceTone = el.voiceToneSelect.value;
+      settings.allowBrowserFallback = el.allowBrowserFallbackToggle.checked;
       settings.rate = parseFloat(el.rateRange.value) || 1.0;
       settings.autoSpeak = el.autoSpeakToggle.checked;
       settings.autoSend = el.autoSendToggle.checked;
@@ -2456,6 +3361,61 @@ Sebutkan 2–4 kelemahan, jawaban klise, atau celah logika dari transkrip. Untuk
     el.btnMic.addEventListener('click', toggleMic);
     el.btnStopSpeak.addEventListener('click', stopSpeaking);
     el.btnEvaluate.addEventListener('click', handleEvaluateSession);
+
+    // Whiteboard listeners
+    el.btnOpenWhiteboard.addEventListener('click', () => openWhiteboardForQuestion());
+    el.btnCloseWb.addEventListener('click', closeWhiteboard);
+    el.wbStyleChips.querySelectorAll('.wb-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        el.wbStyleChips.querySelectorAll('.wb-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        wbStyle = chip.getAttribute('data-style');
+      });
+    });
+    el.btnGenerateWb.addEventListener('click', generateWhiteboardExplanation);
+    el.wbReplayBtn.addEventListener('click', () => {
+      if (wbCurrentPlan) startAudioSyncedWhiteboard(wbCurrentPlan, wbCurrentAudioUrl);
+    });
+    el.wbPauseBtn.addEventListener('click', () => {
+      if (!currentAudio) return;
+      if (currentAudio.paused) {
+        currentAudio.play();
+        el.wbPauseBtn.textContent = '⏸ Jeda';
+      } else {
+        currentAudio.pause();
+        el.wbPauseBtn.textContent = '▶ Lanjut';
+      }
+    });
+    el.wbDrawToggle.addEventListener('click', () => {
+      wbUserDrawMode = !wbUserDrawMode;
+      el.wbDrawToggle.classList.toggle('active', wbUserDrawMode);
+      el.wbCanvas.style.cursor = wbUserDrawMode ? 'crosshair' : 'default';
+    });
+    el.wbClearDoodle.addEventListener('click', () => {
+      wbUserStrokes = [];
+      if (wbCurrentPlan) renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+      else drawWelcomeBoard();
+    });
+    el.wbSavePng.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = el.wbCanvas.toDataURL('image/png');
+      a.download = `whiteboard-coach-${Date.now()}.png`;
+      a.click();
+    });
+
+    el.wbCanvas.addEventListener('mousedown', startDoodle);
+    el.wbCanvas.addEventListener('mousemove', moveDoodle);
+    window.addEventListener('mouseup', endDoodle);
+    el.wbCanvas.addEventListener('touchstart', startDoodle, { passive: false });
+    el.wbCanvas.addEventListener('touchmove', moveDoodle, { passive: false });
+    window.addEventListener('touchend', endDoodle);
+    window.addEventListener('resize', () => {
+      if (el.wbOverlay.classList.contains('open')) {
+        resizeWhiteboardCanvas();
+        if (wbCurrentPlan) renderSmartBoard(wbCurrentPlan, wbLastProgress || 1);
+        else drawWelcomeBoard();
+      }
+    });
 
     el.userInput.addEventListener('input', autoResizeTextarea);
     el.userInput.addEventListener('keydown', (e) => {
